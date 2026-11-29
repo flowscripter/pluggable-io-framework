@@ -1,9 +1,10 @@
 # pluggable-io-framework
 
-[![version](https://img.shields.io/github/v/release/flowscripter/pluggable-io-framework?sort=semver)](https://github.com/flowscripter/pluggable-io-framework/releases)
-[![build](https://img.shields.io/github/actions/workflow/status/flowscripter/pluggable-io-framework/release-bun-library.yml)](https://github.com/flowscripter/pluggable-io-framework/actions/workflows/release-bun-library.yml)
-[![docs](https://img.shields.io/badge/docs-API-blue)](https://flowscripter.github.io/pluggable-io-framework/index.html)
-[![license: MIT](https://img.shields.io/github/license/flowscripter/pluggable-io-framework)](https://github.com/flowscripter/pluggable-io-framework/blob/main/LICENSE)
+[![version](https://raw.githubusercontent.com/flowscripter/pluggable-io-framework/badges/version.svg)](https://github.com/flowscripter/pluggable-io-framework/releases)
+[![build](https://github.com/flowscripter/pluggable-io-framework/actions/workflows/release-bun-library.yml/badge.svg?branch=main)](https://github.com/flowscripter/pluggable-io-framework/actions/workflows/release-bun-library.yml)
+[![coverage](https://raw.githubusercontent.com/flowscripter/pluggable-io-framework/badges/coverage.svg)](https://github.com/flowscripter/pluggable-io-framework/actions/workflows/release-bun-library.yml?query=branch%3Amain)
+[![docs](https://raw.githubusercontent.com/flowscripter/pluggable-io-framework/badges/docs.svg)](https://flowscripter.github.io/pluggable-io-framework/index.html)
+[![license](https://raw.githubusercontent.com/flowscripter/pluggable-io-framework/badges/license.svg)](https://github.com/flowscripter/pluggable-io-framework/blob/main/LICENSE)
 
 > A pluggable source/sink IO framework using
 > [dynamic-plugin-framework](https://github.com/flowscripter/dynamic-plugin-framework)
