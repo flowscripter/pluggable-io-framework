@@ -1,6 +1,6 @@
 {
   "name": "@flowscripter/pluggable-io-framework",
-  "version": "2.1.19",
+  "version": "2.1.20",
   "description": "A pluggable source/sink IO framework using dynamic-plugin-framework",
   "keywords": [
     "bun",
