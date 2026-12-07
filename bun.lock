@@ -5,8 +5,8 @@
     "": {
       "name": "@flowscripter/pluggable-io-framework",
       "dependencies": {
-        "@flowscripter/dynamic-plugin-framework": "^2.3.11",
-        "@flowscripter/pluggable-io-framework-api": "^3.1.16",
+        "@flowscripter/dynamic-plugin-framework": "^2.3.12",
+        "@flowscripter/pluggable-io-framework-api": "^3.1.17",
       },
       "devDependencies": {
         "@types/bun": "^1.4.5",
@@ -20,9 +20,9 @@
     },
   },
   "packages": {
-    "@flowscripter/dynamic-plugin-framework": ["@flowscripter/dynamic-plugin-framework@2.3.11", "", { "dependencies": { "semver": "^7.8.6" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-YuhBh6ypwYxAZCaqhH5qXUQsZcYye3OybUOokUWDtRn4oAVKjuvRImMAAzl35MBObF3cbfIWndNAhhGvq2whgg=="],
+    "@flowscripter/dynamic-plugin-framework": ["@flowscripter/dynamic-plugin-framework@2.3.12", "", { "dependencies": { "semver": "^7.8.6" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-roWRp3jjl+/ZjtB40Y468I/yDu1iV72mU1OUFLh9Aa4UqwKANsLmAbvrw+sXsq8cF3PiirhQ1tOa8rt9eG61pg=="],
 
-    "@flowscripter/pluggable-io-framework-api": ["@flowscripter/pluggable-io-framework-api@3.1.16", "", { "dependencies": { "zod": "^4.6.7", "zod-to-json-schema": "^3.25.2" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-CNviLavRB0USMJkhB55IC6cKEiygXZS8K0f3l2XT8VubZDRFlWuindpqqCadMiWvrAH7j4Z2R74Tjj7gH4mkbg=="],
+    "@flowscripter/pluggable-io-framework-api": ["@flowscripter/pluggable-io-framework-api@3.1.17", "", { "dependencies": { "zod": "^4.6.7", "zod-to-json-schema": "^3.25.2" }, "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-HGe6WSZdgWWcYLr07U4Wp0MtxtxD2DT/PVEPvx5bB5pv2/dWwvalNU8KugRTaaIZS47T/h4e2iakp7DXHb7Z/A=="],
 
     "@oxfmt/binding-android-arm-eabi": ["@oxfmt/binding-android-arm-eabi@0.81.0", "", { "os": "android", "cpu": "arm" }, "sha512-wlb5bszpOCKBg52In0Hrqz8zdzjQ8hQtZjdnfC3rZp2ondwPqUwwXuBZku0h6FEvK08DnZhzztB+DvtmmHrByg=="],
 
