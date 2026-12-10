@@ -26,3 +26,7 @@ Orchestration layer of the Flowscripter pluggable IO framework (contracts live i
 - A file location string always becomes a `container` target (`parseFileLocationString` returns only `{ path }`), so single-entry/pattern needs structured locations.
 - Multipart retry: if the failed `MultipartWriter` implements `ResumableWritable`, the retry calls `getMultipartWriter(key, partSize, { resume: token })` and sends parts from `floor(token.offset / partSize)` (API 3.1.0, api PR #23).
 - Local dev against unreleased API: copy the API worktree's `index.ts`, `src` and built `dist` into `node_modules/@flowscripter/pluggable-io-framework-api` (tsc resolves `dist/index.d.ts`, bun resolves `index.ts`).
+
+## Range cache decorator (#61, part 5 of #20)
+
+- `rangeCached(handle, { blockSize = 256 KiB, maxBlocks = 64 })` in `src/decorators/rangeCached.ts`: LRU block cache over `RangeReadable<Js>` for the gateway and the libmediainfo FFI path. In-flight block fetches are shared; failed fetches are removed from the map so errors are never cached. JS payloads only.
