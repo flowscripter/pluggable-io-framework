@@ -1,6 +1,7 @@
 export * from "./src/concurrency/ConcurrencyLimiter.ts";
 export * from "./src/concurrency/mapAsyncIterableConcurrently.ts";
 export * from "./src/decorators/locallyCached.ts";
+export * from "./src/decorators/rangeCached.ts";
 export * from "./src/decorators/seekable.ts";
 export * from "./src/registry/detectProtocol.ts";
 export * from "./src/registry/ProviderRegistry.ts";

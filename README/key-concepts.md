@@ -146,3 +146,7 @@ end of stream or `stop`. `move` rejects live sources.
   position can be moved with `seek(offset)`.
 - `locallyCached` wraps a stream opener so the source is read at most once
   and replayed from memory afterwards.
+- `rangeCached` wraps a `RangeReadable` handle with a block cache, so many
+  small reads at scattered offsets (as ffprobe and mediainfo make) cost one
+  underlying read per block. Block size and the number of cached blocks are
+  configurable.

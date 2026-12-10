@@ -249,6 +249,16 @@ reader with `readRange(offset, ...)`.
 handle itself, because a handle's stream can only be read once: the first
 open drains and caches the items, later opens replay them.
 
+`rangeCached(handle, { blockSize, maxBlocks })` serves `readRange` from
+fixed-size blocks aligned to `blockSize` (default 256 KiB). A missing block
+is fetched once with `readRange(blockStart, blockStart + blockSize)`, and
+concurrent reads of the same block share that fetch. Blocks are fetched
+lazily as the returned stream is pulled, and at most `maxBlocks` (default 64)
+are kept, evicting the least recently used. A failed fetch rejects with the
+underlying error and is not cached. A block shorter than `blockSize` marks
+the end of the data. Only JS payloads are cached; the handle's own `stream`
+passes through unchanged.
+
 ```mermaid
 classDiagram
     class StreamHandle~K~ {
@@ -282,6 +292,10 @@ classDiagram
       <<function>>
       opener => caching opener
     }
+    class rangeCached {
+      <<function>>
+      StreamHandle & RangeReadable => StreamHandle & RangeReadable
+    }
     class IOProvider {
       <<interface>>
       +getReadableStream(path) StreamHandle
@@ -290,6 +304,8 @@ classDiagram
     locallyCached ..|> StreamOpenerDecorator : typed as
     seekable ..> RangeReadable : requires
     seekable ..> Seekable : adds
+    rangeCached ..|> StreamDecorator : shape of
+    rangeCached ..> RangeReadable : caches
     StreamHandle <|-- RangeReadable : capability of
     StreamHandle <|-- Seekable : capability of
     IOProvider ..> StreamHandle : returns

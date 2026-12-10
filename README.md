@@ -33,7 +33,8 @@
 - Concurrency-bounded recursive and pattern transfers with progress
   telemetry.
 - Provider composition: a provider can resolve other installed providers.
-- Stream decorators: `seekable` and `locallyCached`.
+- Stream decorators: `seekable`, `locallyCached` and the `rangeCached`
+  block cache for byte-range reads.
 - Bun based, written in TypeScript, based on native JavaScript modules.
 
 ## Usage Examples
