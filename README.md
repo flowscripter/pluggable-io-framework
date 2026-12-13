@@ -17,13 +17,13 @@
   `{ protocol, location }` object. Either form selects the installed provider
   plugin for that protocol. See
   [String and Structured Locations](README/key-concepts.md#string-and-structured-locations).
-- A `ProviderRegistry` keyed by protocol and payload kind, with more than one
+- A [`ProviderRegistry`](https://flowscripter.github.io/pluggable-io-framework/classes/ProviderRegistry.html) keyed by protocol and payload kind, with more than one
   implementation of a protocol installed side by side (e.g. JS and native
   `file` providers).
 - Negotiation of the payload kind, memory domain and payload type between
   source and sink, falling back to the cheapest registered payload converter
   plugin.
-- `copy`/`move` over explicit entry, container and glob pattern targets,
+- [`copy`](https://flowscripter.github.io/pluggable-io-framework/functions/copy.html)/[`move`](https://flowscripter.github.io/pluggable-io-framework/functions/move.html) over explicit entry, container and glob pattern targets,
   with `cp -r` semantics for containers.
 - Direct provider-to-provider transfers, multipart transfers with negotiated
   part sizes, zero-copy lease transfers into sink-provided buffers, or plain
@@ -33,7 +33,7 @@
 - Concurrency-bounded recursive and pattern transfers with progress
   telemetry.
 - Provider composition: a provider can resolve other installed providers.
-- Stream decorators: `seekable`, `locallyCached` and the `rangeCached`
+- Stream decorators: [`seekable`](https://flowscripter.github.io/pluggable-io-framework/functions/seekable.html), [`locallyCached`](https://flowscripter.github.io/pluggable-io-framework/functions/locallyCached.html) and the [`rangeCached`](https://flowscripter.github.io/pluggable-io-framework/functions/rangeCached.html)
   block cache for byte-range reads.
 - Bun based, written in TypeScript, based on native JavaScript modules.
 
