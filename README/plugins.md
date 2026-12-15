@@ -5,10 +5,10 @@ Plugin support is provided via
 
 ## Extension Points
 
-| Extension point constant                                   | Extension type      |
-| ---------------------------------------------------------- | ------------------- |
-| `PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT`  | `IOProviderFactory` |
-| `PLUGGABLE_IO_FRAMEWORK_PAYLOAD_CONVERTER_EXTENSION_POINT` | `PayloadConverter`  |
+| Extension point constant                                                                                                                                                                        | Extension type                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [`PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT`](https://flowscripter.github.io/pluggable-io-framework-api/variables/PLUGGABLE_IO_FRAMEWORK_PROVIDER_FACTORY_EXTENSION_POINT.html)   | [`IOProviderFactory`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/IOProviderFactory.html) |
+| [`PLUGGABLE_IO_FRAMEWORK_PAYLOAD_CONVERTER_EXTENSION_POINT`](https://flowscripter.github.io/pluggable-io-framework-api/variables/PLUGGABLE_IO_FRAMEWORK_PAYLOAD_CONVERTER_EXTENSION_POINT.html) | [`PayloadConverter`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/PayloadConverter.html)   |
 
 ## Writing a Plugin
 
@@ -24,18 +24,18 @@ rather than this package, as a `peerDependency`:
 }
 ```
 
-A provider plugin registers an `IOProviderFactory` that declares its
+A provider plugin registers an [`IOProviderFactory`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/IOProviderFactory.html) that declares its
 `protocol`, payload `kind`, location, config and property schemas, and
 creates providers. Factories for the same protocol must use the same
 top-level location fields. A converter plugin registers
-`PayloadConverter`s describing the kinds and domains they convert
+[`PayloadConverter`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/PayloadConverter.html)s describing the kinds and domains they convert
 between and whether they copy.
 
 See [io-plugin-filesystem](https://github.com/flowscripter/io-plugin-filesystem)
 for a reference provider plugin. There is no reference payload converter
 plugin yet: the first one is planned as `nativePayloadConverter` in
 `io-plugin-filesystem-native` (native[host] <-> js). A converter
-has this shape, with `convert` being a `convertFunc`:
+has this shape, with `convert` being a [`convertFunc`](https://flowscripter.github.io/pluggable-io-framework-api/types/convertFunc.html):
 
 ```typescript
 import { type PayloadConverter, PayloadKind } from "@flowscripter/pluggable-io-framework-api";
@@ -53,12 +53,12 @@ const hostToJs: PayloadConverter = {
 };
 ```
 
-It is registered on `PLUGGABLE_IO_FRAMEWORK_PAYLOAD_CONVERTER_EXTENSION_POINT`
+It is registered on [`PLUGGABLE_IO_FRAMEWORK_PAYLOAD_CONVERTER_EXTENSION_POINT`](https://flowscripter.github.io/pluggable-io-framework-api/variables/PLUGGABLE_IO_FRAMEWORK_PAYLOAD_CONVERTER_EXTENSION_POINT.html)
 in the same way a provider factory is registered on the provider factory
 extension point.
 
 ## Discovery
 
 `ProviderRegistry.discover()` registers both extension points with the
-`PluginManager`, instantiates every factory and converter once, and rejects
+[`PluginManager`](https://flowscripter.github.io/dynamic-plugin-framework/interfaces/PluginManager.html), instantiates every factory and converter once, and rejects
 two factories for the same (protocol, kind) pair.

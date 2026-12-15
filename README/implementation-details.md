@@ -2,16 +2,16 @@
 
 ## Choosing a Transfer Strategy
 
-For each entry, `copy`/`move` choose one strategy:
+For each entry, [`copy`](https://flowscripter.github.io/pluggable-io-framework/functions/copy.html)/[`move`](https://flowscripter.github.io/pluggable-io-framework/functions/move.html) choose one strategy:
 
 1. **Direct**: when `TransferOptions.directTransfer` is not `false` and
    `source.canDirectTransfer(sink)` is true, the provider's own
    `directCopy`/`directMove` is used.
 2. **Multipart**: when the source is bounded, its readable handle is
-   `RangeReadable`, the sink has `getMultipartWriter`, the entry size reaches
+   [`RangeReadable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/RangeReadable.html), the sink has `getMultipartWriter`, the entry size reaches
    `multipartThreshold` and a part size can be negotiated.
 3. **Lease**: when no converter is needed, the readable handle is
-   `FillReadable`, the writable handle is a `BufferProvider`, and the sink's
+   [`FillReadable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/FillReadable.html), the writable handle is a [`BufferProvider`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/BufferProvider.html), and the sink's
    domain is one the source can fill.
 4. **Stream**: otherwise, items are piped from the readable to the writable
    handle.
@@ -40,12 +40,12 @@ flowchart TD
     L -- no --> S["stream: read item -> convert -> write item,<br/>with resume / reconnect on TransientIOError"]
 ```
 
-| Strategy  | Conditions                                                                | Behaviour                                                                           | Path suffix       |
-| --------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------- |
-| direct    | `canDirectTransfer(sink)` and `directTransfer` is not `false`             | calls the provider's `directCopy`/`directMove`; no streams in the framework         | `direct`          |
-| multipart | bounded `RangeReadable` source, sink multipart writer, size >= threshold  | reads parts with `readRange`, retries a part on its own, writes via the sink writer | `multipart`       |
-| lease     | no converter, `FillReadable` source and `BufferProvider` sink in a domain | the source fills sink-provided buffers which are committed in order                 | `lease (depth N)` |
-| stream    | otherwise                                                                 | pipes items, applying the converter, with resume and live-source reconnection       | `stream`          |
+| Strategy  | Conditions                                                                                                                                                                                                                                                      | Behaviour                                                                           | Path suffix       |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------- |
+| direct    | `canDirectTransfer(sink)` and `directTransfer` is not `false`                                                                                                                                                                                                   | calls the provider's `directCopy`/`directMove`; no streams in the framework         | `direct`          |
+| multipart | bounded [`RangeReadable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/RangeReadable.html) source, sink multipart writer, size >= threshold                                                                                             | reads parts with `readRange`, retries a part on its own, writes via the sink writer | `multipart`       |
+| lease     | no converter, [`FillReadable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/FillReadable.html) source and [`BufferProvider`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/BufferProvider.html) sink in a domain | the source fills sink-provided buffers which are committed in order                 | `lease (depth N)` |
+| stream    | otherwise                                                                                                                                                                                                                                                       | pipes items, applying the converter, with resume and live-source reconnection       | `stream`          |
 
 The path suffix is appended to the negotiated path description in
 `TransferResult.path`, so the result records which strategy moved the data.
@@ -100,7 +100,7 @@ stream.
 
 ## Retries and Resume
 
-Only `TransientIOError`s are retried, up to `retry.maxRetries` with
+Only [`TransientIOError`](https://flowscripter.github.io/pluggable-io-framework-api/classes/TransientIOError.html)s are retried, up to `retry.maxRetries` with
 `retry.backoffMs` between attempts:
 
 - Multipart: a part whose read fails is re-read with `readRange` on its own,
@@ -108,7 +108,7 @@ Only `TransientIOError`s are retried, up to `retry.maxRetries` with
   writer exposes `resumeToken()`, a new writer is created with
   `getMultipartWriter(key, partSize, { resume })` and only the parts from
   the token's `offset` on are sent again. Otherwise the upload restarts.
-- Bounded stream: if the source is `RangeReadable` and the writable handle
+- Bounded stream: if the source is [`RangeReadable`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/RangeReadable.html) and the writable handle
   exposes `resumeToken()`, the sink is reopened with
   `getWritableStream(key, { resume })` and the source re-read from the
   returned `startOffset`. Otherwise the transfer restarts.
@@ -157,13 +157,13 @@ destination, in both recursive and pattern transfers:
 - empty interior segments are dropped (`a//b` becomes `a/b`) and a trailing
   slash is kept, so every destination provider sees the same key;
 - the joined destination key must stay under the destination root;
-- a rejected path fails the transfer with a `PermanentIOError`.
+- a rejected path fails the transfer with a [`PermanentIOError`](https://flowscripter.github.io/pluggable-io-framework-api/classes/PermanentIOError.html).
 
 ## Concurrency
 
 Multipart parts and recursive or pattern entries are bounded by a
-`ConcurrencyLimiter` (`TransferOptions.concurrencyLimiter`), defaulting to
-the shared `defaultConcurrencyLimiter`, so concurrent `copy()`/`move()`
+[`ConcurrencyLimiter`](https://flowscripter.github.io/pluggable-io-framework/classes/ConcurrencyLimiter.html) (`TransferOptions.concurrencyLimiter`), defaulting to
+the shared [`defaultConcurrencyLimiter`](https://flowscripter.github.io/pluggable-io-framework/variables/defaultConcurrencyLimiter.html), so concurrent `copy()`/`move()`
 calls share one cap unless a caller passes its own instance.
 
 `mapAsyncIterableConcurrently(source, fn, limiter)` starts
@@ -241,11 +241,11 @@ report under their own ids, tagged with the parent's id as
 
 ## Decorators
 
-`seekable` turns a handle that can serve byte ranges into one logical
+[`seekable`](https://flowscripter.github.io/pluggable-io-framework/functions/seekable.html) turns a handle that can serve byte ranges into one logical
 stream whose position can be moved: `seek(offset)` replaces the current
 reader with `readRange(offset, ...)`.
 
-`locallyCached` wraps the function that opens a handle rather than the
+[`locallyCached`](https://flowscripter.github.io/pluggable-io-framework/functions/locallyCached.html) wraps the function that opens a handle rather than the
 handle itself, because a handle's stream can only be read once: the first
 open drains and caches the items, later opens replay them.
 
@@ -314,7 +314,7 @@ classDiagram
 
 ## Provider Registry and Provider Resolution
 
-The registry passes a `ProviderResolver` to every provider it creates, so a
+The registry passes a [`ProviderResolver`](https://flowscripter.github.io/pluggable-io-framework-api/interfaces/ProviderResolver.html) to every provider it creates, so a
 composite provider can obtain other installed providers. Inner providers
 default to the outer provider's kind and domain, and resolution fails with
 `PermanentIOError("provider resolution too deep")` beyond four nested

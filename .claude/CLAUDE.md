@@ -30,3 +30,7 @@ Orchestration layer of the Flowscripter pluggable IO framework (contracts live i
 ## Range cache decorator (#61, part 5 of #20)
 
 - `rangeCached(handle, { blockSize = 256 KiB, maxBlocks = 64 })` in `src/decorators/rangeCached.ts`: LRU block cache over `RangeReadable<Js>` for the gateway and the libmediainfo FFI path. In-flight block fetches are shared; failed fetches are removed from the map so errors are never cached. JS payloads only.
+
+## README API doc links
+
+- Exported symbol names in `README.md` and `README/*.md` prose link to the typedoc pages (own, `pluggable-io-framework-api`, `dynamic-plugin-framework`). After changing exported names or README docs, run `bunx typedoc index.ts` then `python3 -I ~/projects/flowscripter/.github/actions/api-doc-links/api_doc_links.py --fix` (see the API Doc Links section of `.github`'s README), then `bunx oxfmt` (link widths re-pad tables).
