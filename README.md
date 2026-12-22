@@ -33,6 +33,8 @@
 - Concurrency-bounded recursive and pattern transfers with progress
   telemetry.
 - Provider composition: a provider can resolve other installed providers.
+- A [`GatewayRegistry`](https://flowscripter.github.io/pluggable-io-framework/classes/GatewayRegistry.html) that discovers gateway plugins (such as the HTTP
+  gateway) by id and starts them, separately from provider discovery.
 - Stream decorators: [`seekable`](https://flowscripter.github.io/pluggable-io-framework/functions/seekable.html), [`locallyCached`](https://flowscripter.github.io/pluggable-io-framework/functions/locallyCached.html) and the [`rangeCached`](https://flowscripter.github.io/pluggable-io-framework/functions/rangeCached.html)
   block cache for byte-range reads.
 - Bun based, written in TypeScript, based on native JavaScript modules.

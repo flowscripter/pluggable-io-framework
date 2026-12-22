@@ -31,6 +31,12 @@ Orchestration layer of the Flowscripter pluggable IO framework (contracts live i
 
 - `rangeCached(handle, { blockSize = 256 KiB, maxBlocks = 64 })` in `src/decorators/rangeCached.ts`: LRU block cache over `RangeReadable<Js>` for the gateway and the libmediainfo FFI path. In-flight block fetches are shared; failed fetches are removed from the map so errors are never cached. JS payloads only.
 
+## Gateway discovery (#74, WP2 of io-gateway-http#43)
+
+- `GatewayRegistry` (`src/registry/GatewayRegistry.ts`) discovers `IOGatewayFactory` extensions on `PLUGGABLE_IO_FRAMEWORK_GATEWAY_FACTORY_EXTENSION_POINT` (api 3.3.0), keyed by `id`. It is separate from `ProviderRegistry` and never registers the provider or converter points (ADR 0002).
+- Id rules: duplicate `id` fails discovery naming both handles; `getFactory(id)` fails listing installed ids for an unknown id; `getFactory()` returns the only factory and fails for none or several. `startGateway` is async so a `configSchema.parse` failure rejects rather than throws.
+- Test fixture: `makeFakeGatewayFactory({ id })` (config `{ port: number }`, records `starts`); `makeFakePluginManager` takes gateways as a third argument.
+
 ## README API doc links
 
 - Exported symbol names in `README.md` and `README/*.md` prose link to the typedoc pages (own, `pluggable-io-framework-api`, `dynamic-plugin-framework`). After changing exported names or README docs, run `bunx typedoc index.ts` then `python3 -I ~/projects/flowscripter/.github/actions/api-doc-links/api_doc_links.py --fix` (see the API Doc Links section of `.github`'s README), then `bunx oxfmt` (link widths re-pad tables).
