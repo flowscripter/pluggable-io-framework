@@ -39,4 +39,4 @@ Orchestration layer of the Flowscripter pluggable IO framework (contracts live i
 
 ## README API doc links
 
-- Exported symbol names in `README.md` and `README/*.md` prose link to the typedoc pages (own, `pluggable-io-framework-api`, `dynamic-plugin-framework`). After changing exported names or README docs, run `bunx typedoc index.ts` then `python3 -I ~/projects/flowscripter/.github/actions/api-doc-links/api_doc_links.py --fix` (see the API Doc Links section of `.github`'s README), then `bunx oxfmt` (link widths re-pad tables).
+- Exported symbol names in `README.md` and `README/*.md` prose link to the typedoc pages (own, `pluggable-io-framework-api`, `dynamic-plugin-framework`). After changing exported names or README docs, run `bunx typedoc index.ts` then `python3 -I ~/projects/flowscripter/.github/actions/api-doc-links/api_doc_links.py --fix` (see the API Doc Links section of `.github`'s README), then `bun fmt` (link widths re-pad tables).
