@@ -1,4 +1,7 @@
-import type { PayloadConverter, TelemetryHooks } from "@flowscripter/pluggable-io-framework-api";
+import type {
+  PayloadConverter,
+  TelemetryHooks,
+} from "@flowscripter/pluggable-io-framework-api";
 import type { ConcurrencyLimiter } from "../concurrency/ConcurrencyLimiter.ts";
 import type { RetryOptions } from "../retry/RetryOptions.ts";
 

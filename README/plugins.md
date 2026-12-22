@@ -41,17 +41,24 @@ plugin yet: the first one is planned as `nativePayloadConverter` in
 has this shape, with `convert` being a [`convertFunc`](https://flowscripter.github.io/pluggable-io-framework-api/types/convertFunc.html):
 
 ```typescript
-import { type PayloadConverter, PayloadKind } from "@flowscripter/pluggable-io-framework-api";
+import {
+  type PayloadConverter,
+  PayloadKind,
+} from "@flowscripter/pluggable-io-framework-api";
 
 const hostToJs: PayloadConverter = {
   from: { kind: PayloadKind.Native, domain: "host" },
   to: { kind: PayloadKind.Js },
   cost: 1, // 0 = zero-copy, 1 = copies
   convert(item) {
-    if (item.payload.kind !== PayloadKind.Native) throw new Error("expected a native payload");
+    if (item.payload.kind !== PayloadKind.Native)
+      throw new Error("expected a native payload");
     const data = copyFromNative(item.payload.ptr, item.payload.length); // runtime-specific
     item.payload.release();
-    return { attributes: item.attributes, payload: { kind: PayloadKind.Js, data } };
+    return {
+      attributes: item.attributes,
+      payload: { kind: PayloadKind.Js, data },
+    };
   },
 };
 ```
@@ -82,7 +89,10 @@ plugin. Gateways are chosen by `id`:
 Two factories with the same `id` fail discovery, naming both extensions.
 
 ```typescript
-import { GatewayRegistry, ProviderRegistry } from "@flowscripter/pluggable-io-framework";
+import {
+  GatewayRegistry,
+  ProviderRegistry,
+} from "@flowscripter/pluggable-io-framework";
 
 const providers = new ProviderRegistry(pluginManager);
 await providers.discover();
@@ -90,6 +100,8 @@ const gateways = new GatewayRegistry(pluginManager);
 await gateways.discover();
 
 const gateway = await gateways.startGateway("http");
-const grant = await gateway.grantLocation(providers, "file:///data/in", { scope: "read" });
+const grant = await gateway.grantLocation(providers, "file:///data/in", {
+  scope: "read",
+});
 console.log(grant.locator);
 ```

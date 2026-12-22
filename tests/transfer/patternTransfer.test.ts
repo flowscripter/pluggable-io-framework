@@ -1,8 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { PermanentIOError, type IOProvider } from "@flowscripter/pluggable-io-framework-api";
+import {
+  PermanentIOError,
+  type IOProvider,
+} from "@flowscripter/pluggable-io-framework-api";
 import { copy, move } from "../../src/transfer/copyMove.ts";
 import { patternTransfer } from "../../src/transfer/patternTransfer.ts";
-import { makeMemoryProvider, makeStore, readText } from "../fixtures/memoryProvider.ts";
+import {
+  makeMemoryProvider,
+  makeStore,
+  readText,
+} from "../fixtures/memoryProvider.ts";
 import { container, pattern } from "../fixtures/targets.ts";
 
 function setup() {
@@ -25,13 +32,29 @@ describe("patternTransfer", () => {
   test("copies matching entries, skipping non-matching entries and containers", async () => {
     const { source, sink, sinkStore } = setup();
     const events: { entriesProcessed?: number; totalEntries?: number }[] = [];
-    const result = await copy(source, pattern("dir", "*.txt"), sink, container("out"), {
-      telemetry: { onProgress: (event) => events.push(event) },
-    });
-    expect([...sinkStore.files.keys()].sort()).toEqual(["out/a.txt", "out/b.txt"]);
+    const result = await copy(
+      source,
+      pattern("dir", "*.txt"),
+      sink,
+      container("out"),
+      {
+        telemetry: { onProgress: (event) => events.push(event) },
+      },
+    );
+    expect([...sinkStore.files.keys()].sort()).toEqual([
+      "out/a.txt",
+      "out/b.txt",
+    ]);
     expect(readText(sinkStore, "out/b.txt")).toBe("BB");
-    expect(result).toEqual({ stopped: false, bytes: 3, items: 2, path: "js -> js" });
-    expect(events.filter((e) => e.totalEntries !== undefined).at(-1)).toMatchObject({
+    expect(result).toEqual({
+      stopped: false,
+      bytes: 3,
+      items: 2,
+      path: "js -> js",
+    });
+    expect(
+      events.filter((e) => e.totalEntries !== undefined).at(-1),
+    ).toMatchObject({
       entriesProcessed: 2,
       totalEntries: 2,
     });
@@ -48,9 +71,15 @@ describe("patternTransfer", () => {
     const { source, sink, sinkStore } = setup();
     const stop = new AbortController();
     stop.abort();
-    const result = await copy(source, pattern("dir", "*"), sink, container("out"), {
-      stop: stop.signal,
-    });
+    const result = await copy(
+      source,
+      pattern("dir", "*"),
+      sink,
+      container("out"),
+      {
+        stop: stop.signal,
+      },
+    );
     expect(result.stopped).toBe(true);
     expect(sinkStore.files.size).toBe(0);
   });
@@ -58,9 +87,9 @@ describe("patternTransfer", () => {
   test("a source without list is rejected", async () => {
     const { source, sink } = setup();
     const { list: _list, ...noList } = source;
-    await expect(patternTransfer(noList, "dir", "*", sink, "out", {}, "copy")).rejects.toThrow(
-      "does not support listing",
-    );
+    await expect(
+      patternTransfer(noList, "dir", "*", sink, "out", {}, "copy"),
+    ).rejects.toThrow("does not support listing");
   });
 });
 
@@ -95,9 +124,12 @@ describe("patternTransfer - entry path validation", () => {
             yield { path, properties };
           },
         } as IOProvider;
-        const error = (await run(evil, pattern("dir", "*"), sink, container("out")).catch(
-          (e: unknown) => e,
-        )) as Error;
+        const error = (await run(
+          evil,
+          pattern("dir", "*"),
+          sink,
+          container("out"),
+        ).catch((e: unknown) => e)) as Error;
         expect(error).toBeInstanceOf(PermanentIOError);
         expect(error.message).toContain("Unsafe entry path");
         expect(sinkStore.files.size).toBe(0);
@@ -117,7 +149,10 @@ describe("patternTransfer - entry path validation", () => {
       test(`${type} rewrites a//b to a/b (${label})`, async () => {
         const { source, sourceStore, sinkStore } = setup();
         sourceStore.files.set("dir/x//a.txt", new TextEncoder().encode("X"));
-        const sink = { ...makeMemoryProvider(sinkStore), joinKey } as IOProvider;
+        const sink = {
+          ...makeMemoryProvider(sinkStore),
+          joinKey,
+        } as IOProvider;
         const properties = await source.getProperties("dir/x//a.txt");
         const listed = {
           ...source,
@@ -139,9 +174,12 @@ describe("patternTransfer - entry path validation", () => {
           yield { path: "//", properties };
         },
       } as IOProvider;
-      const error = (await run(evil, pattern("dir", "*"), sink, container("out")).catch(
-        (e: unknown) => e,
-      )) as Error;
+      const error = (await run(
+        evil,
+        pattern("dir", "*"),
+        sink,
+        container("out"),
+      ).catch((e: unknown) => e)) as Error;
       expect(error).toBeInstanceOf(PermanentIOError);
       expect(sinkStore.files.size).toBe(0);
     });

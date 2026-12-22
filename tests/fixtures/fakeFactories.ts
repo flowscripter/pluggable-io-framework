@@ -1,4 +1,7 @@
-import type { ExtensionInfo, PluginManager } from "@flowscripter/dynamic-plugin-framework";
+import type {
+  ExtensionInfo,
+  PluginManager,
+} from "@flowscripter/dynamic-plugin-framework";
 import {
   type IOGateway,
   type IOGatewayFactory,
@@ -27,10 +30,13 @@ export interface FakeFactoryOptions {
 }
 
 /** A factory whose locations are `<protocol>://<key>` and whose providers are in-memory. */
-export function makeFakeFactory(options: FakeFactoryOptions): IOProviderFactory {
+export function makeFakeFactory(
+  options: FakeFactoryOptions,
+): IOProviderFactory {
   const kind = options.kind ?? PayloadKind.Js;
   const shape: Record<string, z.ZodType> = { key: z.string() };
-  if (options.extraLocationField) shape[options.extraLocationField] = z.string().optional();
+  if (options.extraLocationField)
+    shape[options.extraLocationField] = z.string().optional();
   const locationSchema = z.object(shape);
   return {
     protocol: options.protocol,
@@ -42,7 +48,9 @@ export function makeFakeFactory(options: FakeFactoryOptions): IOProviderFactory 
     locationSchema,
     propertySchema: z.object({}),
     settablePropertySchema: z.object({}),
-    parseLocationString: (location) => ({ key: location.replace(/^[^:]+:\/\//, "") }),
+    parseLocationString: (location) => ({
+      key: location.replace(/^[^:]+:\/\//, ""),
+    }),
     toProviderInputs: (location) => {
       const { key } = location as { key: string };
       const target: LocationTarget = { kind: "entry", key };
@@ -50,7 +58,9 @@ export function makeFakeFactory(options: FakeFactoryOptions): IOProviderFactory 
     },
     async createProvider(config, context) {
       options.contexts?.push(context);
-      const provider = makeMemoryProvider(makeStore(), { id: (config as { id: string }).id });
+      const provider = makeMemoryProvider(makeStore(), {
+        id: (config as { id: string }).id,
+      });
       return { ...provider, kind } as IOProvider;
     },
   };
@@ -62,7 +72,9 @@ export interface FakeGatewayFactory extends IOGatewayFactory<{ port: number }> {
 }
 
 /** A gateway factory whose config is `{ port: number }` and whose gateways grant nothing. */
-export function makeFakeGatewayFactory(options: { readonly id: string }): FakeGatewayFactory {
+export function makeFakeGatewayFactory(options: {
+  readonly id: string;
+}): FakeGatewayFactory {
   const starts: ({ port: number } | undefined)[] = [];
   return {
     id: options.id,
@@ -117,7 +129,8 @@ export function makeFakePluginManager(
   });
   return {
     registerExtensions: async () => {},
-    getRegisteredExtensions: async (extensionPoint: string) => byPoint.get(extensionPoint) ?? [],
+    getRegisteredExtensions: async (extensionPoint: string) =>
+      byPoint.get(extensionPoint) ?? [],
     instantiate: async (handle: string) => extensions.get(handle),
   } as unknown as PluginManager;
 }

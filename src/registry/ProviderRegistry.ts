@@ -14,7 +14,10 @@ import {
 import type { TransferOptions } from "../transfer/TransferOptions.ts";
 import { detectProtocol } from "./detectProtocol.ts";
 import type { StructuredLocation } from "./StructuredLocation.ts";
-import { DEFAULT_NATIVE_DOMAINS, negotiateTransfer } from "./negotiateTransfer.ts";
+import {
+  DEFAULT_NATIVE_DOMAINS,
+  negotiateTransfer,
+} from "./negotiateTransfer.ts";
 
 /** Nested provider resolutions allowed before resolution fails. */
 export const MAX_RESOLUTION_DEPTH = 4;
@@ -35,11 +38,14 @@ export interface TransferProviders {
 }
 
 function protocolOf(location: string | StructuredLocation): string {
-  return typeof location === "string" ? detectProtocol(location) : location.protocol;
+  return typeof location === "string"
+    ? detectProtocol(location)
+    : location.protocol;
 }
 
 function locationFieldNames(factory: IOProviderFactory): string[] {
-  const shape = (factory.locationSchema as { shape?: Record<string, unknown> }).shape;
+  const shape = (factory.locationSchema as { shape?: Record<string, unknown> })
+    .shape;
   return Object.keys(shape ?? {}).sort();
 }
 
@@ -71,7 +77,9 @@ export class ProviderRegistry implements ProviderResolver {
         extension.extensionHandle,
       )) as IOProviderFactory;
       handles.set(factory, extension.extensionHandle);
-      const byKind = factories.get(factory.protocol) ?? new Map<PayloadKind, IOProviderFactory>();
+      const byKind =
+        factories.get(factory.protocol) ??
+        new Map<PayloadKind, IOProviderFactory>();
       const clash = byKind.get(factory.kind);
       if (clash) {
         throw new Error(
@@ -79,7 +87,10 @@ export class ProviderRegistry implements ProviderResolver {
         );
       }
       for (const other of byKind.values()) {
-        if (locationFieldNames(other).join() !== locationFieldNames(factory).join()) {
+        if (
+          locationFieldNames(other).join() !==
+          locationFieldNames(factory).join()
+        ) {
           throw new Error(
             `Factories "${handles.get(other)}" and "${extension.extensionHandle}" for protocol "${factory.protocol}" have different location fields`,
           );
@@ -93,7 +104,9 @@ export class ProviderRegistry implements ProviderResolver {
       PLUGGABLE_IO_FRAMEWORK_PAYLOAD_CONVERTER_EXTENSION_POINT,
     )) {
       converters.push(
-        (await this.pluginManager.instantiate(extension.extensionHandle)) as PayloadConverter,
+        (await this.pluginManager.instantiate(
+          extension.extensionHandle,
+        )) as PayloadConverter,
       );
     }
     this.#factories = factories;
@@ -109,7 +122,10 @@ export class ProviderRegistry implements ProviderResolver {
   }
 
   /** The factory for `protocol` and `kind`; without `kind`, the `js` one, else the only one. */
-  public getFactory(protocol: string, kind?: PayloadKind): IOProviderFactory | undefined {
+  public getFactory(
+    protocol: string,
+    kind?: PayloadKind,
+  ): IOProviderFactory | undefined {
     const byKind = this.#factories.get(protocol);
     if (!byKind) return undefined;
     if (kind !== undefined) return byKind.get(kind);
@@ -172,7 +188,9 @@ export class ProviderRegistry implements ProviderResolver {
       options: {
         converter: negotiation.converter,
         path: negotiation.path,
-        writePayloadTypes: negotiation.dest.factory.writePayloadTypes ?? [BYTES_PAYLOAD_TYPE],
+        writePayloadTypes: negotiation.dest.factory.writePayloadTypes ?? [
+          BYTES_PAYLOAD_TYPE,
+        ],
       },
     };
   }
@@ -208,7 +226,10 @@ export class ProviderRegistry implements ProviderResolver {
     }
     const protocol = protocolOf(location);
     this.#factoriesFor(protocol, options?.kind);
-    const factory = this.getFactory(protocol, options?.kind) as IOProviderFactory;
+    const factory = this.getFactory(
+      protocol,
+      options?.kind,
+    ) as IOProviderFactory;
     let domain: string | undefined;
     if (factory.kind === PayloadKind.Native) {
       const domains = factory.domains ?? DEFAULT_NATIVE_DOMAINS;
@@ -229,7 +250,9 @@ export class ProviderRegistry implements ProviderResolver {
     depth: number,
   ): Promise<ResolvedProvider> {
     const raw =
-      typeof location === "string" ? factory.parseLocationString(location) : location.location;
+      typeof location === "string"
+        ? factory.parseLocationString(location)
+        : location.location;
     const parsed = factory.locationSchema.parse(raw);
     const { config, target } = factory.toProviderInputs(parsed);
     const resolver: ProviderResolver = {
@@ -240,10 +263,13 @@ export class ProviderRegistry implements ProviderResolver {
           depth + 1,
         ),
     };
-    const provider = await factory.createProvider(factory.configSchema.parse(config), {
-      domain,
-      resolver,
-    });
+    const provider = await factory.createProvider(
+      factory.configSchema.parse(config),
+      {
+        domain,
+        resolver,
+      },
+    );
     return { provider, target };
   }
 }

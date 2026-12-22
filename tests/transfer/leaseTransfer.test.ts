@@ -54,7 +54,9 @@ function makeSink(
         length: 4,
         domain: "host",
         async commit(length) {
-          await new Promise((resolve) => setTimeout(resolve, id % 2 === 0 ? 5 : 0));
+          await new Promise((resolve) =>
+            setTimeout(resolve, id % 2 === 0 ? 5 : 0),
+          );
           if (options.failCommit === id) throw new Error(`commit ${id} failed`);
           log.events.push(`commit:${id}:${length}`);
           settle();
@@ -104,10 +106,15 @@ describe("leaseTransfer", () => {
   test("commits in order, keeps at most depth leases outstanding, and closes the sink", async () => {
     const log: LeaseLog = { events: [], outstanding: 0, maxOutstanding: 0 };
     const progress: number[] = [];
-    const result = await leaseTransfer(makeSource([4, 4, 4, 2]), makeSink(log), 2, {
-      ...context(),
-      hooks: { onProgress: (event) => progress.push(event.bytesProcessed) },
-    });
+    const result = await leaseTransfer(
+      makeSource([4, 4, 4, 2]),
+      makeSink(log),
+      2,
+      {
+        ...context(),
+        hooks: { onProgress: (event) => progress.push(event.bytesProcessed) },
+      },
+    );
     expect(result).toEqual({ bytes: 14, items: 4, stopped: false });
     expect(log.events.filter((event) => event.startsWith("commit"))).toEqual([
       "commit:0:4",
@@ -124,7 +131,12 @@ describe("leaseTransfer", () => {
   test("releases every outstanding lease and aborts the sink when a commit fails", async () => {
     const log: LeaseLog = { events: [], outstanding: 0, maxOutstanding: 0 };
     await expect(
-      leaseTransfer(makeSource([4, 4, 4]), makeSink(log, { failCommit: 0 }), 2, context()),
+      leaseTransfer(
+        makeSource([4, 4, 4]),
+        makeSink(log, { failCommit: 0 }),
+        2,
+        context(),
+      ),
     ).rejects.toThrow("commit 0 failed");
     expect(log.outstanding).toBe(0);
     expect(log.events).toContain("abort");

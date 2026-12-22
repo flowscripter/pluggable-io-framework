@@ -22,11 +22,14 @@ export class GatewayRegistry {
    * extensions, if two factories share an `id`.
    */
   public async discover(): Promise<void> {
-    const extensionPoint = PLUGGABLE_IO_FRAMEWORK_GATEWAY_FACTORY_EXTENSION_POINT;
+    const extensionPoint =
+      PLUGGABLE_IO_FRAMEWORK_GATEWAY_FACTORY_EXTENSION_POINT;
     await this.pluginManager.registerExtensions(extensionPoint);
     const factories = new Map<string, IOGatewayFactory>();
     const handles = new Map<string, string>();
-    for (const extension of await this.pluginManager.getRegisteredExtensions(extensionPoint)) {
+    for (const extension of await this.pluginManager.getRegisteredExtensions(
+      extensionPoint,
+    )) {
       const factory = (await this.pluginManager.instantiate(
         extension.extensionHandle,
       )) as IOGatewayFactory;
@@ -55,7 +58,9 @@ export class GatewayRegistry {
     if (id !== undefined) {
       const factory = this.#factories.get(id);
       if (!factory) {
-        throw new Error(`No gateway with id "${id}" (available: ${ids.join(", ")})`);
+        throw new Error(
+          `No gateway with id "${id}" (available: ${ids.join(", ")})`,
+        );
       }
       return factory;
     }
@@ -63,7 +68,9 @@ export class GatewayRegistry {
       throw new Error("No gateway installed");
     }
     if (ids.length > 1) {
-      throw new Error(`Several gateways installed, choose one by id: ${ids.join(", ")}`);
+      throw new Error(
+        `Several gateways installed, choose one by id: ${ids.join(", ")}`,
+      );
     }
     return this.#factories.get(ids[0] as string) as IOGatewayFactory;
   }

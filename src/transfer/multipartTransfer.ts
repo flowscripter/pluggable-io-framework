@@ -36,11 +36,15 @@ export interface MultipartTransferInput {
  * started; `signal` aborts it. Reported bytes include the parts before
  * `startOffset`.
  */
-export async function multipartTransfer(input: MultipartTransferInput): Promise<EntryOutcome> {
-  const { readable, sink, writer, totalBytes, partSize, limiter, context } = input;
+export async function multipartTransfer(
+  input: MultipartTransferInput,
+): Promise<EntryOutcome> {
+  const { readable, sink, writer, totalBytes, partSize, limiter, context } =
+    input;
   const { options, hooks, operationId, type } = context;
   const retry = options.retry ?? DEFAULT_RETRY;
-  const firstOffset = Math.floor((input.startOffset ?? 0) / partSize) * partSize;
+  const firstOffset =
+    Math.floor((input.startOffset ?? 0) / partSize) * partSize;
   let bytes = firstOffset;
   let items = 0;
   let stopped = false;
@@ -78,15 +82,26 @@ export async function multipartTransfer(input: MultipartTransferInput): Promise<
         }
         bytes += partBytes;
         items += partItems.length;
-        hooks.onProgress?.({ operationId, type, bytesProcessed: bytes, totalBytes });
+        hooks.onProgress?.({
+          operationId,
+          type,
+          bytesProcessed: bytes,
+          totalBytes,
+        });
         return partItems;
       } catch (error) {
-        if (!(error instanceof TransientIOError) || attempt >= retry.maxRetries) {
+        if (
+          !(error instanceof TransientIOError) ||
+          attempt >= retry.maxRetries
+        ) {
           throw error;
         }
         attempt += 1;
         await backoff(retry, attempt);
-        stream = (await readable.readRange(sourcePart.offset, end)) as ReadableStream<Item>;
+        stream = (await readable.readRange(
+          sourcePart.offset,
+          end,
+        )) as ReadableStream<Item>;
       }
     }
   }
@@ -124,6 +139,8 @@ export async function multipartTransfer(input: MultipartTransferInput): Promise<
     }
   }
 
-  await writer.write(mapAsyncIterableConcurrently(sourceParts(), transferPart, limiter));
+  await writer.write(
+    mapAsyncIterableConcurrently(sourceParts(), transferPart, limiter),
+  );
   return { bytes, items, stopped };
 }

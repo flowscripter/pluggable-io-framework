@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { type Item, PayloadKind } from "@flowscripter/pluggable-io-framework-api";
-import { describeConverter, describeKind } from "../../src/util/describePath.ts";
+import {
+  type Item,
+  PayloadKind,
+} from "@flowscripter/pluggable-io-framework-api";
+import {
+  describeConverter,
+  describeKind,
+} from "../../src/util/describePath.ts";
 
 describe("describePath", () => {
   test("describeKind adds the domain in brackets", () => {

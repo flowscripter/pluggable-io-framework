@@ -46,7 +46,9 @@ describe("recursive copy - target semantics", () => {
     const store = makeStore({ "src/a.txt": "A", dest: "existing file" });
     const provider = makeMemoryProvider(store);
 
-    const error = await rejection(copy(provider, container("src"), provider, container("dest")));
+    const error = await rejection(
+      copy(provider, container("src"), provider, container("dest")),
+    );
 
     expect(error).toBeInstanceOf(PermanentIOError);
     expect(readText(store, "dest")).toBe("existing file");
@@ -71,7 +73,12 @@ describe("recursive copy - supportsRecursiveDirectTransfer", () => {
       supportsRecursiveDirectTransfer: true,
     });
 
-    const result = await copy(provider, container("src"), provider, container("dest"));
+    const result = await copy(
+      provider,
+      container("src"),
+      provider,
+      container("dest"),
+    );
 
     expect(store.events.filter((e) => e.startsWith("directCopy"))).toEqual([
       "directCopy:src->dest",
@@ -87,7 +94,9 @@ describe("recursive copy - supportsRecursiveDirectTransfer", () => {
     await copy(provider, container("src"), provider, container("dest"));
 
     // One directCopy call per entry, not one for the whole container.
-    expect(store.events.filter((e) => e.startsWith("directCopy")).length).toBe(2);
+    expect(store.events.filter((e) => e.startsWith("directCopy")).length).toBe(
+      2,
+    );
     expect(readText(store, "dest/a.txt")).toBe("A");
     expect(readText(store, "dest/b.txt")).toBe("B");
   });
@@ -99,7 +108,9 @@ describe("recursive copy - supportsRecursiveDirectTransfer", () => {
       supportsRecursiveDirectTransfer: true,
     });
 
-    await copy(provider, container("src"), provider, container("dest"), { directTransfer: false });
+    await copy(provider, container("src"), provider, container("dest"), {
+      directTransfer: false,
+    });
 
     expect(store.events.some((e) => e.startsWith("directCopy"))).toBe(false);
     expect(readText(store, "dest/a.txt")).toBe("A");
@@ -125,7 +136,9 @@ describe("recursive copy - concurrency", () => {
         maxActive = Math.max(maxActive, active);
         await new Promise((resolve) => setTimeout(resolve, 5));
         const handle = await sink.getWritableStream(path);
-        const originalWriter = (handle.stream as WritableStream<Item<PayloadKind.Js>>).getWriter();
+        const originalWriter = (
+          handle.stream as WritableStream<Item<PayloadKind.Js>>
+        ).getWriter();
         return {
           kind: handle.kind,
           stream: new WritableStream<Item<PayloadKind.Js>>({
@@ -150,18 +163,33 @@ describe("recursive copy - concurrency", () => {
 
 describe("recursive copy - progress", () => {
   test("reports a growing entriesProcessed/totalEntries for the overall container operation", async () => {
-    const store = makeStore({ "src/a.txt": "A", "src/b.txt": "B", "src/c.txt": "C" });
+    const store = makeStore({
+      "src/a.txt": "A",
+      "src/b.txt": "B",
+      "src/c.txt": "C",
+    });
     const provider = makeMemoryProvider(store);
 
     const events: { entriesProcessed?: number; totalEntries?: number }[] = [];
-    const result = await copy(provider, container("src"), provider, container("dest"), {
-      telemetry: { onProgress: (event) => events.push(event) },
-    });
+    const result = await copy(
+      provider,
+      container("src"),
+      provider,
+      container("dest"),
+      {
+        telemetry: { onProgress: (event) => events.push(event) },
+      },
+    );
 
     const containerEvents = events.filter((e) => e.totalEntries !== undefined);
     expect(containerEvents.at(-1)?.entriesProcessed).toBe(3);
     expect(containerEvents.at(-1)?.totalEntries).toBe(3);
-    expect(result).toEqual({ stopped: false, bytes: 3, items: 3, path: "js -> js" });
+    expect(result).toEqual({
+      stopped: false,
+      bytes: 3,
+      items: 3,
+      path: "js -> js",
+    });
   });
 });
 
@@ -171,9 +199,15 @@ describe("recursive copy - lifecycle", () => {
     const provider = makeMemoryProvider(store);
     const stop = new AbortController();
     stop.abort();
-    const result = await copy(provider, container("src"), provider, container("dest"), {
-      stop: stop.signal,
-    });
+    const result = await copy(
+      provider,
+      container("src"),
+      provider,
+      container("dest"),
+      {
+        stop: stop.signal,
+      },
+    );
     expect(result.stopped).toBe(true);
     expect(store.files.has("dest/a.txt")).toBe(false);
   });
@@ -184,7 +218,9 @@ describe("recursive copy - lifecycle", () => {
     const signal = new AbortController();
     signal.abort();
     const error = await rejection(
-      copy(provider, container("src"), provider, container("dest"), { signal: signal.signal }),
+      copy(provider, container("src"), provider, container("dest"), {
+        signal: signal.signal,
+      }),
     );
     expect(error.name).toBe("AbortError");
   });
@@ -198,7 +234,9 @@ describe("recursive copy - lifecycle", () => {
     const signal = new AbortController();
     signal.abort();
     const error = await rejection(
-      copy(provider, container("src"), provider, container("dest"), { signal: signal.signal }),
+      copy(provider, container("src"), provider, container("dest"), {
+        signal: signal.signal,
+      }),
     );
     expect(error.name).toBe("AbortError");
   });
@@ -207,7 +245,11 @@ describe("recursive copy - lifecycle", () => {
     const store = makeStore({ "src/a.txt": "A" });
     const { list: _list, ...noList } = makeMemoryProvider(store);
     expect(
-      (await rejection(copy(noList, container("src"), noList, container("dest")))).message,
+      (
+        await rejection(
+          copy(noList, container("src"), noList, container("dest")),
+        )
+      ).message,
     ).toBe("The source provider does not support listing containers");
   });
 });
@@ -236,7 +278,9 @@ describe("recursive move", () => {
 
     expect(readText(sinkStore, "dest/a.txt")).toBe("A");
     expect(readText(sinkStore, "dest/b.txt")).toBe("B");
-    expect(store.events.filter((e) => e.startsWith("delete"))).toEqual(["delete:src"]);
+    expect(store.events.filter((e) => e.startsWith("delete"))).toEqual([
+      "delete:src",
+    ]);
     expect(existsAsFolder(store, "src")).toBe(false);
   });
 
@@ -253,7 +297,9 @@ describe("recursive move", () => {
     };
 
     const error = await rejection(
-      move(source, container("src"), failingSink, container("dest"), { retry: { maxRetries: 0 } }),
+      move(source, container("src"), failingSink, container("dest"), {
+        retry: { maxRetries: 0 },
+      }),
     );
 
     expect(error.message).toBe("permanent failure writing b.txt");
@@ -265,7 +311,9 @@ describe("recursive move", () => {
     const { store, source, sink } = setupMove();
     const stop = new AbortController();
     stop.abort();
-    await move(source, container("src"), sink, container("dest"), { stop: stop.signal });
+    await move(source, container("src"), sink, container("dest"), {
+      stop: stop.signal,
+    });
     expect(store.files.has("src/a.txt")).toBe(true);
   });
 
@@ -273,7 +321,11 @@ describe("recursive move", () => {
     const { source, sink } = setupMove();
     const { delete: _delete, ...noDelete } = source;
     expect(
-      (await rejection(move(noDelete, container("src"), sink, container("dest")))).message,
+      (
+        await rejection(
+          move(noDelete, container("src"), sink, container("dest")),
+        )
+      ).message,
     ).toBe("The source provider does not support delete, so it cannot move");
   });
 });
@@ -390,7 +442,9 @@ describe("recursive transfer - entry path validation", () => {
         const sinkStore = makeStore();
         const source = listing(store, [path]);
         const sink = makeMemoryProvider(sinkStore);
-        const error = await rejection(run(source, container("src"), sink, container("dest")));
+        const error = await rejection(
+          run(source, container("src"), sink, container("dest")),
+        );
         expect(error).toBeInstanceOf(PermanentIOError);
         expect(error.message).toContain("Unsafe entry path");
         expect(sinkStore.files.size).toBe(0);
@@ -411,7 +465,10 @@ describe("recursive transfer - entry path validation", () => {
         const store = makeStore({ "src/a.txt": "A", "src/a//b": "B" });
         const sinkStore = makeStore();
         const source = listing(store, ["a//b"]);
-        const sink = { ...makeMemoryProvider(sinkStore), joinKey } as IOProvider;
+        const sink = {
+          ...makeMemoryProvider(sinkStore),
+          joinKey,
+        } as IOProvider;
         await run(source, container("src"), sink, container("dest"));
         expect([...sinkStore.files.keys()]).toEqual(["dest/a/b"]);
       });
@@ -422,7 +479,9 @@ describe("recursive transfer - entry path validation", () => {
       const sinkStore = makeStore();
       const source = listing(store, ["//"]);
       const sink = makeMemoryProvider(sinkStore);
-      const error = await rejection(run(source, container("src"), sink, container("dest")));
+      const error = await rejection(
+        run(source, container("src"), sink, container("dest")),
+      );
       expect(error).toBeInstanceOf(PermanentIOError);
       expect(sinkStore.files.size).toBe(0);
     });

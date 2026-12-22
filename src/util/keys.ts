@@ -10,7 +10,11 @@ export function defaultJoinKey(containerKey: string, name: string): string {
 }
 
 /** Joins a child name onto a container key using the provider's own rule. */
-export function joinKey(provider: IOProvider, containerKey: string, name: string): string {
+export function joinKey(
+  provider: IOProvider,
+  containerKey: string,
+  name: string,
+): string {
   return provider.joinKey
     ? provider.joinKey(containerKey, name)
     : defaultJoinKey(containerKey, name);

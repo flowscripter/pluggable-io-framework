@@ -41,15 +41,23 @@ function sharesPayloadType(source: Endpoint, dest: Endpoint): boolean {
 }
 
 function matches(end: PayloadConverter["from"], endpoint: Endpoint): boolean {
-  return end.kind === endpoint.kind && (end.domain === undefined || end.domain === endpoint.domain);
+  return (
+    end.kind === endpoint.kind &&
+    (end.domain === undefined || end.domain === endpoint.domain)
+  );
 }
 
 function kindOrder(kind: PayloadKind): number {
   return kind === PayloadKind.Js ? 0 : 1;
 }
 
-function describeSide(protocol: string, endpoints: readonly Endpoint[]): string {
-  const kinds = endpoints.map((endpoint) => describeKind(endpoint.kind, endpoint.domain));
+function describeSide(
+  protocol: string,
+  endpoints: readonly Endpoint[],
+): string {
+  const kinds = endpoints.map((endpoint) =>
+    describeKind(endpoint.kind, endpoint.domain),
+  );
   return `"${protocol}" supports [${kinds.join(", ")}]`;
 }
 
@@ -79,22 +87,33 @@ export function negotiateTransfer(
       .sort((a, b) => kindOrder(a.kind) - kindOrder(b.kind));
   const sources = restrict(sourceFactories);
   const dests = restrict(destFactories);
-  const describe = (source: Endpoint, dest: Endpoint, converter?: PayloadConverter) =>
+  const describe = (
+    source: Endpoint,
+    dest: Endpoint,
+    converter?: PayloadConverter,
+  ) =>
     `${sourceProtocol}/${describeKind(source.kind, source.domain)} -> ${destProtocol}/${describeKind(dest.kind, dest.domain)}${converter ? describeConverter(converter) : ""}`;
 
   const pairs = sources.flatMap((source) =>
-    dests.filter((dest) => sharesPayloadType(source, dest)).map((dest) => ({ source, dest })),
+    dests
+      .filter((dest) => sharesPayloadType(source, dest))
+      .map((dest) => ({ source, dest })),
   );
   if (pairs.length === 0 && sources.length > 0 && dests.length > 0) {
-    const reads = sourceFactories.flatMap((f) => f.readPayloadTypes ?? [BYTES_PAYLOAD_TYPE]);
-    const writes = destFactories.flatMap((f) => f.writePayloadTypes ?? [BYTES_PAYLOAD_TYPE]);
+    const reads = sourceFactories.flatMap(
+      (f) => f.readPayloadTypes ?? [BYTES_PAYLOAD_TYPE],
+    );
+    const writes = destFactories.flatMap(
+      (f) => f.writePayloadTypes ?? [BYTES_PAYLOAD_TYPE],
+    );
     throw new Error(
       `No common payload type: "${sourceProtocol}" reads [${[...new Set(reads)].join(", ")}], "${destProtocol}" writes [${[...new Set(writes)].join(", ")}]`,
     );
   }
 
   const common = pairs.find(
-    ({ source, dest }) => source.kind === dest.kind && source.domain === dest.domain,
+    ({ source, dest }) =>
+      source.kind === dest.kind && source.domain === dest.domain,
   );
   if (common) {
     return { ...common, path: describe(common.source, common.dest) };
@@ -103,15 +122,21 @@ export function negotiateTransfer(
   const usable = converters
     .filter(
       (converter) =>
-        kind === undefined || (converter.from.kind === kind && converter.to.kind === kind),
+        kind === undefined ||
+        (converter.from.kind === kind && converter.to.kind === kind),
     )
     .toSorted((a, b) => a.cost - b.cost);
   for (const converter of usable) {
     const pair = pairs.find(
-      ({ source, dest }) => matches(converter.from, source) && matches(converter.to, dest),
+      ({ source, dest }) =>
+        matches(converter.from, source) && matches(converter.to, dest),
     );
     if (pair) {
-      return { ...pair, converter, path: describe(pair.source, pair.dest, converter) };
+      return {
+        ...pair,
+        converter,
+        path: describe(pair.source, pair.dest, converter),
+      };
     }
   }
 

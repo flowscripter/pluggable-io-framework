@@ -1,11 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import { PermanentIOError } from "@flowscripter/pluggable-io-framework-api";
 import { copy, move } from "../../src/transfer/copyMove.ts";
-import { makeMemoryProvider, makeStore, readText } from "../fixtures/memoryProvider.ts";
+import {
+  makeMemoryProvider,
+  makeStore,
+  readText,
+} from "../fixtures/memoryProvider.ts";
 import { container, entry, pattern } from "../fixtures/targets.ts";
 
 function setup() {
-  const sourceStore = makeStore({ "dir/a.txt": "A", "dir/b.md": "B", "dir/sub/c.txt": "C" });
+  const sourceStore = makeStore({
+    "dir/a.txt": "A",
+    "dir/b.md": "B",
+    "dir/sub/c.txt": "C",
+  });
   const sinkStore = makeStore();
   sinkStore.folders.add("out");
   return {
@@ -23,9 +31,19 @@ async function rejection(promise: Promise<unknown>): Promise<Error> {
 describe("copy targets", () => {
   test("entry -> entry writes exactly the destination key", async () => {
     const { source, sink, sinkStore } = setup();
-    const result = await copy(source, entry("dir/a.txt"), sink, entry("renamed.txt"));
+    const result = await copy(
+      source,
+      entry("dir/a.txt"),
+      sink,
+      entry("renamed.txt"),
+    );
     expect(readText(sinkStore, "renamed.txt")).toBe("A");
-    expect(result).toEqual({ stopped: false, bytes: 1, items: 1, path: "js -> js, stream" });
+    expect(result).toEqual({
+      stopped: false,
+      bytes: 1,
+      items: 1,
+      path: "js -> js, stream",
+    });
   });
 
   test("entry -> container writes the source basename inside the container", async () => {
@@ -36,7 +54,12 @@ describe("copy targets", () => {
 
   test("container -> container copies recursively", async () => {
     const { source, sink, sinkStore } = setup();
-    const result = await copy(source, container("dir"), sink, container("copy"));
+    const result = await copy(
+      source,
+      container("dir"),
+      sink,
+      container("copy"),
+    );
     expect(readText(sinkStore, "copy/sub/c.txt")).toBe("C");
     expect(result.bytes).toBe(3);
   });
@@ -50,31 +73,47 @@ describe("copy targets", () => {
 
   test("container -> entry, pattern -> entry and pattern destinations are rejected", async () => {
     const { source, sink } = setup();
-    expect(await rejection(copy(source, container("dir"), sink, entry("x")))).toBeInstanceOf(
-      PermanentIOError,
-    );
-    expect((await rejection(copy(source, container("dir"), sink, entry("x")))).message).toBe(
-      "Cannot transfer a container onto an entry",
-    );
-    expect((await rejection(copy(source, pattern("dir", "*"), sink, entry("x")))).message).toBe(
-      "Cannot transfer a pattern of entries onto a single entry",
-    );
     expect(
-      (await rejection(copy(source, entry("dir/a.txt"), sink, pattern("out", "*")))).message,
+      await rejection(copy(source, container("dir"), sink, entry("x"))),
+    ).toBeInstanceOf(PermanentIOError);
+    expect(
+      (await rejection(copy(source, container("dir"), sink, entry("x"))))
+        .message,
+    ).toBe("Cannot transfer a container onto an entry");
+    expect(
+      (await rejection(copy(source, pattern("dir", "*"), sink, entry("x"))))
+        .message,
+    ).toBe("Cannot transfer a pattern of entries onto a single entry");
+    expect(
+      (
+        await rejection(
+          copy(source, entry("dir/a.txt"), sink, pattern("out", "*")),
+        )
+      ).message,
     ).toBe("A destination cannot be a pattern");
   });
 
   test("the declared source variant must match the source", async () => {
     const { source, sink } = setup();
-    expect((await rejection(copy(source, entry("dir"), sink, entry("x")))).message).toBe(
-      'Source "dir" is declared as an entry but is a container',
-    );
     expect(
-      (await rejection(copy(source, container("dir/a.txt"), sink, container("x")))).message,
+      (await rejection(copy(source, entry("dir"), sink, entry("x")))).message,
+    ).toBe('Source "dir" is declared as an entry but is a container');
+    expect(
+      (
+        await rejection(
+          copy(source, container("dir/a.txt"), sink, container("x")),
+        )
+      ).message,
     ).toBe('Source "dir/a.txt" is declared as a container but is an entry');
     expect(
-      (await rejection(copy(source, pattern("dir/a.txt", "*"), sink, container("x")))).message,
-    ).toBe('Source "dir/a.txt" is declared as a pattern container but is an entry');
+      (
+        await rejection(
+          copy(source, pattern("dir/a.txt", "*"), sink, container("x")),
+        )
+      ).message,
+    ).toBe(
+      'Source "dir/a.txt" is declared as a pattern container but is an entry',
+    );
   });
 });
 

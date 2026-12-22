@@ -15,7 +15,8 @@ export interface RangeCacheOptions {
 export const DEFAULT_RANGE_CACHE_BLOCK_SIZE = 256 * 1024;
 export const DEFAULT_RANGE_CACHE_MAX_BLOCKS = 64;
 
-type JsRangeHandle = StreamHandle<PayloadKind.Js> & RangeReadable<PayloadKind.Js>;
+type JsRangeHandle = StreamHandle<PayloadKind.Js> &
+  RangeReadable<PayloadKind.Js>;
 
 function positiveInteger(name: string, value: number): number {
   if (!Number.isSafeInteger(value) || value <= 0) {
@@ -42,7 +43,10 @@ function positiveInteger(name: string, value: number): number {
  * The handle's own `stream` is passed through unchanged. Only JS payloads
  * are cached, since native payloads are not plain bytes.
  */
-export function rangeCached(handle: JsRangeHandle, options: RangeCacheOptions = {}): JsRangeHandle {
+export function rangeCached(
+  handle: JsRangeHandle,
+  options: RangeCacheOptions = {},
+): JsRangeHandle {
   const blockSize = positiveInteger(
     "blockSize",
     options.blockSize ?? DEFAULT_RANGE_CACHE_BLOCK_SIZE,
@@ -55,7 +59,9 @@ export function rangeCached(handle: JsRangeHandle, options: RangeCacheOptions = 
 
   async function fetchBlock(index: number): Promise<Uint8Array> {
     const start = index * blockSize;
-    const reader = (await handle.readRange(start, start + blockSize)).getReader();
+    const reader = (
+      await handle.readRange(start, start + blockSize)
+    ).getReader();
     const parts: Uint8Array[] = [];
     let length = 0;
     for (;;) {
@@ -111,10 +117,13 @@ export function rangeCached(handle: JsRangeHandle, options: RangeCacheOptions = 
             Math.min(end - blockStart, block.byteLength),
           );
           if (data.byteLength > 0) {
-            controller.enqueue({ payload: { kind: PayloadKind.Js, data: data.slice() } });
+            controller.enqueue({
+              payload: { kind: PayloadKind.Js, data: data.slice() },
+            });
           }
           position = blockStart + blockSize;
-          if (block.byteLength < blockSize || position >= end) controller.close();
+          if (block.byteLength < blockSize || position >= end)
+            controller.close();
         },
       },
       { highWaterMark: 0 },

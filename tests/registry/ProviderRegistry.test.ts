@@ -7,7 +7,10 @@ import {
   type ProviderContext,
 } from "@flowscripter/pluggable-io-framework-api";
 import { z } from "zod";
-import { MAX_RESOLUTION_DEPTH, ProviderRegistry } from "../../src/registry/ProviderRegistry.ts";
+import {
+  MAX_RESOLUTION_DEPTH,
+  ProviderRegistry,
+} from "../../src/registry/ProviderRegistry.ts";
 import {
   makeConverter,
   makeFakeFactory,
@@ -18,7 +21,9 @@ async function registryOf(
   factories: IOProviderFactory[],
   converters = [] as ReturnType<typeof makeConverter>[],
 ): Promise<ProviderRegistry> {
-  const registry = new ProviderRegistry(makeFakePluginManager(factories, converters));
+  const registry = new ProviderRegistry(
+    makeFakePluginManager(factories, converters),
+  );
   await registry.discover();
   return registry;
 }
@@ -32,15 +37,18 @@ function makeWrapFactory(events: string[]): IOProviderFactory {
     locationSchema: z.object({ inner: z.string() }),
     propertySchema: z.object({}),
     settablePropertySchema: z.object({}),
-    parseLocationString: (location) => ({ inner: location.slice("wrap+".length) }),
+    parseLocationString: (location) => ({
+      inner: location.slice("wrap+".length),
+    }),
     toProviderInputs: (location) => {
       const { inner } = location as { inner: string };
       return { config: { inner }, target: { kind: "entry", key: inner } };
     },
     async createProvider(config, context: ProviderContext) {
-      const { provider: inner } = await context.resolver.createProviderForLocation(
-        (config as { inner: string }).inner,
-      );
+      const { provider: inner } =
+        await context.resolver.createProviderForLocation(
+          (config as { inner: string }).inner,
+        );
       return {
         ...inner,
         async [Symbol.asyncDispose]() {
@@ -55,12 +63,22 @@ function makeWrapFactory(events: string[]): IOProviderFactory {
 describe("ProviderRegistry discovery", () => {
   test("lists protocols, kinds and factories", async () => {
     const fileJs = makeFakeFactory({ protocol: "file" });
-    const fileNative = makeFakeFactory({ protocol: "file", kind: PayloadKind.Native });
+    const fileNative = makeFakeFactory({
+      protocol: "file",
+      kind: PayloadKind.Native,
+    });
     const s3 = makeFakeFactory({ protocol: "s3" });
-    const converter = makeConverter({ kind: PayloadKind.Native }, { kind: PayloadKind.Js }, 0);
+    const converter = makeConverter(
+      { kind: PayloadKind.Native },
+      { kind: PayloadKind.Js },
+      0,
+    );
     const registry = await registryOf([fileJs, fileNative, s3], [converter]);
     expect(registry.getProtocols()).toEqual(["file", "s3"]);
-    expect(registry.getKinds("file")).toEqual([PayloadKind.Js, PayloadKind.Native]);
+    expect(registry.getKinds("file")).toEqual([
+      PayloadKind.Js,
+      PayloadKind.Native,
+    ]);
     expect(registry.getKinds("none")).toEqual([]);
     expect(registry.getFactory("file")).toBe(fileJs);
     expect(registry.getFactory("file", PayloadKind.Native)).toBe(fileNative);
@@ -69,7 +87,10 @@ describe("ProviderRegistry discovery", () => {
   });
 
   test("without a js factory, getFactory returns the only one", async () => {
-    const native = makeFakeFactory({ protocol: "dev", kind: PayloadKind.Native });
+    const native = makeFakeFactory({
+      protocol: "dev",
+      kind: PayloadKind.Native,
+    });
     const registry = await registryOf([native]);
     expect(registry.getFactory("dev")).toBe(native);
   });
@@ -90,10 +111,16 @@ describe("ProviderRegistry discovery", () => {
     const registry = new ProviderRegistry(
       makeFakePluginManager([
         makeFakeFactory({ protocol: "file" }),
-        makeFakeFactory({ protocol: "file", kind: PayloadKind.Native, extraLocationField: "x" }),
+        makeFakeFactory({
+          protocol: "file",
+          kind: PayloadKind.Native,
+          extraLocationField: "x",
+        }),
       ]),
     );
-    await expect(registry.discover()).rejects.toThrow("have different location fields");
+    await expect(registry.discover()).rejects.toThrow(
+      "have different location fields",
+    );
   });
 });
 
@@ -132,13 +159,19 @@ describe("ProviderRegistry.createProviderForLocation", () => {
       makeFakeFactory({ protocol: "file" }),
       makeFakeFactory({ protocol: "dev", kind: PayloadKind.Native }),
     ]);
-    await expect(registry.createProviderForLocation("s3://b/k")).rejects.toThrow(
-      'No provider for protocol "s3" (available: dev, file)',
+    await expect(
+      registry.createProviderForLocation("s3://b/k"),
+    ).rejects.toThrow('No provider for protocol "s3" (available: dev, file)');
+    await expect(
+      registry.createProviderForLocation("file://a", {
+        kind: PayloadKind.Native,
+      }),
+    ).rejects.toThrow(
+      'No provider for protocol "file" with payload kind "native" (available: js)',
     );
     await expect(
-      registry.createProviderForLocation("file://a", { kind: PayloadKind.Native }),
-    ).rejects.toThrow('No provider for protocol "file" with payload kind "native" (available: js)');
-    await expect(registry.createProviderForLocation("dev://a", { domain: "gpu" })).rejects.toThrow(
+      registry.createProviderForLocation("dev://a", { domain: "gpu" }),
+    ).rejects.toThrow(
       'No provider for protocol "dev" supports domain "gpu" (available: host)',
     );
   });
@@ -149,7 +182,8 @@ describe("ProviderRegistry.createProviderForLocation", () => {
       makeWrapFactory(events),
       makeFakeFactory({ protocol: "file" }),
     ]);
-    const { provider, target } = await registry.createProviderForLocation("wrap+file://a.txt");
+    const { provider, target } =
+      await registry.createProviderForLocation("wrap+file://a.txt");
     expect(target).toEqual({ kind: "entry", key: "file://a.txt" });
     expect(provider.kind).toBe(PayloadKind.Js);
     await provider[Symbol.asyncDispose]();
@@ -160,11 +194,15 @@ describe("ProviderRegistry.createProviderForLocation", () => {
     const loop: IOProviderFactory = {
       ...makeFakeFactory({ protocol: "loop" }),
       async createProvider(_config, context) {
-        return (await context.resolver.createProviderForLocation("loop://again")).provider;
+        return (
+          await context.resolver.createProviderForLocation("loop://again")
+        ).provider;
       },
     };
     const registry = await registryOf([loop]);
-    const error = await registry.createProviderForLocation("loop://a").catch((e: unknown) => e);
+    const error = await registry
+      .createProviderForLocation("loop://a")
+      .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(PermanentIOError);
     expect((error as Error).message).toBe("provider resolution too deep");
     expect(MAX_RESOLUTION_DEPTH).toBe(4);
@@ -173,9 +211,14 @@ describe("ProviderRegistry.createProviderForLocation", () => {
   test("the inner resolver defaults to the outer kind and domain", async () => {
     const contexts: ProviderContext[] = [];
     const outer: IOProviderFactory = {
-      ...makeFakeFactory({ protocol: "outer", kind: PayloadKind.Native, domains: ["gpu"] }),
+      ...makeFakeFactory({
+        protocol: "outer",
+        kind: PayloadKind.Native,
+        domains: ["gpu"],
+      }),
       async createProvider(_config, context) {
-        return (await context.resolver.createProviderForLocation("inner://x")).provider;
+        return (await context.resolver.createProviderForLocation("inner://x"))
+          .provider;
       },
     };
     const registry = await registryOf([
@@ -194,19 +237,31 @@ describe("ProviderRegistry.createProviderForLocation", () => {
 
 describe("ProviderRegistry.createProvidersForTransfer", () => {
   test("negotiates kinds, the converter and the path, and reports the sink's payload types", async () => {
-    const converter = makeConverter({ kind: PayloadKind.Native }, { kind: PayloadKind.Js }, 0);
+    const converter = makeConverter(
+      { kind: PayloadKind.Native },
+      { kind: PayloadKind.Js },
+      0,
+    );
     const registry = await registryOf(
       [
         makeFakeFactory({ protocol: "dev", kind: PayloadKind.Native }),
-        makeFakeFactory({ protocol: "s3", writePayloadTypes: ["bytes", "urn:x"] }),
+        makeFakeFactory({
+          protocol: "s3",
+          writePayloadTypes: ["bytes", "urn:x"],
+        }),
       ],
       [converter],
     );
-    const result = await registry.createProvidersForTransfer("dev://a", "s3://b");
+    const result = await registry.createProvidersForTransfer(
+      "dev://a",
+      "s3://b",
+    );
     expect(result.source.provider.kind).toBe(PayloadKind.Native);
     expect(result.dest.provider.kind).toBe(PayloadKind.Js);
     expect(result.options.converter).toBe(converter);
-    expect(result.options.path).toBe("dev/native[host] -> s3/js via native->js (zero-copy)");
+    expect(result.options.path).toBe(
+      "dev/native[host] -> s3/js via native->js (zero-copy)",
+    );
     expect(result.options.writePayloadTypes).toEqual(["bytes", "urn:x"]);
   });
 
@@ -215,14 +270,18 @@ describe("ProviderRegistry.createProvidersForTransfer", () => {
       makeFakeFactory({ protocol: "file" }),
       makeFakeFactory({ protocol: "file", kind: PayloadKind.Native }),
     ]);
-    const result = await registry.createProvidersForTransfer("file://a", "file://b", {
-      kind: PayloadKind.Native,
-    });
+    const result = await registry.createProvidersForTransfer(
+      "file://a",
+      "file://b",
+      {
+        kind: PayloadKind.Native,
+      },
+    );
     expect(result.options.path).toBe("file/native[host] -> file/native[host]");
     expect(result.options.writePayloadTypes).toEqual(["bytes"]);
-    await expect(registry.createProvidersForTransfer("file://a", "nope://b")).rejects.toThrow(
-      'No provider for protocol "nope"',
-    );
+    await expect(
+      registry.createProvidersForTransfer("file://a", "nope://b"),
+    ).rejects.toThrow('No provider for protocol "nope"');
   });
 
   test("a structured location is validated by the schema without parsing a string", async () => {
@@ -236,7 +295,10 @@ describe("ProviderRegistry.createProvidersForTransfer", () => {
       registry.createProviderForLocation({ protocol: "s3", location: {} }),
     ).rejects.toThrow();
     await expect(
-      registry.createProviderForLocation({ protocol: "nope", location: { key: "a" } }),
+      registry.createProviderForLocation({
+        protocol: "nope",
+        location: { key: "a" },
+      }),
     ).rejects.toThrow('No provider for protocol "nope"');
   });
 
@@ -272,9 +334,9 @@ describe("ProviderRegistry.createProvidersForTransfer", () => {
       },
     };
     const registry = await registryOf([source, failing]);
-    await expect(registry.createProvidersForTransfer("file://a", "bad://b")).rejects.toThrow(
-      "cannot connect",
-    );
+    await expect(
+      registry.createProvidersForTransfer("file://a", "bad://b"),
+    ).rejects.toThrow("cannot connect");
     expect(events).toEqual(["dispose:source"]);
   });
 });

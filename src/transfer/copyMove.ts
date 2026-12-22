@@ -19,7 +19,9 @@ async function checkSourceVariant(
   const properties = await source.getProperties(key);
   if (properties.isContainer !== expectContainer) {
     const actual = properties.isContainer ? "a container" : "an entry";
-    throw new PermanentIOError(`Source "${key}" is declared as ${variant} but is ${actual}`);
+    throw new PermanentIOError(
+      `Source "${key}" is declared as ${variant} but is ${actual}`,
+    );
   }
   return properties;
 }
@@ -36,7 +38,12 @@ async function transfer(
     throw new PermanentIOError("A destination cannot be a pattern");
   }
   if (sourceTarget.kind === "entry") {
-    const properties = await checkSourceVariant(source, sourceTarget.key, false, "an entry");
+    const properties = await checkSourceVariant(
+      source,
+      sourceTarget.key,
+      false,
+      "an entry",
+    );
     const destKey =
       destTarget.kind === "entry"
         ? destTarget.key
@@ -61,9 +68,21 @@ async function transfer(
   }
   if (sourceTarget.kind === "container") {
     await checkSourceVariant(source, sourceTarget.key, true, "a container");
-    return recursiveTransfer(source, sourceTarget.key, sink, destTarget.key, options, type);
+    return recursiveTransfer(
+      source,
+      sourceTarget.key,
+      sink,
+      destTarget.key,
+      options,
+      type,
+    );
   }
-  await checkSourceVariant(source, sourceTarget.containerKey, true, "a pattern container");
+  await checkSourceVariant(
+    source,
+    sourceTarget.containerKey,
+    true,
+    "a pattern container",
+  );
   return patternTransfer(
     source,
     sourceTarget.containerKey,

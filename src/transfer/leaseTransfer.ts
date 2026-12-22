@@ -11,10 +11,16 @@ import type { EntryContext, EntryOutcome } from "./EntryContext.ts";
 export const DEFAULT_LEASE_DEPTH = 2;
 
 /** The number of leases the engine keeps outstanding for `writable`. */
-export function leaseDepth(writable: BufferProvider, requested: number | undefined): number {
+export function leaseDepth(
+  writable: BufferProvider,
+  requested: number | undefined,
+): number {
   return Math.max(
     1,
-    Math.min(requested ?? DEFAULT_LEASE_DEPTH, writable.maxOutstanding ?? Infinity),
+    Math.min(
+      requested ?? DEFAULT_LEASE_DEPTH,
+      writable.maxOutstanding ?? Infinity,
+    ),
   );
 }
 

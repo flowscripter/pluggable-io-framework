@@ -23,7 +23,10 @@ import {
 
 const noBackoff = { maxRetries: 3, backoffMs: () => 0 };
 
-function setup(sourceOptions: MemoryProviderOptions = {}, sinkOptions: MemoryProviderOptions = {}) {
+function setup(
+  sourceOptions: MemoryProviderOptions = {},
+  sinkOptions: MemoryProviderOptions = {},
+) {
   const sourceStore = makeStore({ "a.txt": "hello world" });
   const sinkStore = makeStore();
   return {
@@ -60,7 +63,12 @@ describe("transferEntry", () => {
       options: { telemetry: { onProgress: (event) => events.push(event) } },
     });
     expect(readText(sinkStore, "b.txt")).toBe("hello world");
-    expect(result).toEqual({ stopped: false, bytes: 11, items: 3, path: "js -> js, stream" });
+    expect(result).toEqual({
+      stopped: false,
+      bytes: 11,
+      items: 3,
+      path: "js -> js, stream",
+    });
     expect(new Set(events.map((e) => e.operationId)).size).toBe(1);
     expect(events.at(-1)?.bytesProcessed).toBe(11);
   });
@@ -91,12 +99,16 @@ describe("transferEntry", () => {
 
   test("uses multipart when the sink supports it, the source is RangeReadable and the size crosses the threshold", async () => {
     const { source, sink, sinkStore } = setup({}, { multipart: true });
-    const result = await run(source, sink, { options: { multipartThreshold: 1 } });
+    const result = await run(source, sink, {
+      options: { multipartThreshold: 1 },
+    });
     expect(result.path).toBe("js -> js, multipart");
     expect(readText(sinkStore, "b.txt")).toBe("hello world");
 
     const plain = setup({ rangeReadable: false }, { multipart: true });
-    const streamed = await run(plain.source, plain.sink, { options: { multipartThreshold: 1 } });
+    const streamed = await run(plain.source, plain.sink, {
+      options: { multipartThreshold: 1 },
+    });
     expect(streamed.path).toBe("js -> js, stream");
   });
 
@@ -120,7 +132,12 @@ describe("transferEntry", () => {
 
     const resumable = setup(
       {},
-      { multipart: true, resumable: true, partSizeConstraints, onWrite: failOnce() },
+      {
+        multipart: true,
+        resumable: true,
+        partSizeConstraints,
+        onWrite: failOnce(),
+      },
     );
     const result = await run(resumable.source, resumable.sink, { options });
     expect(readText(resumable.sinkStore, "b.txt")).toBe("hello world");
@@ -134,7 +151,10 @@ describe("transferEntry", () => {
       "part:b.txt:2",
     ]);
 
-    const restarting = setup({}, { multipart: true, partSizeConstraints, onWrite: failOnce() });
+    const restarting = setup(
+      {},
+      { multipart: true, partSizeConstraints, onWrite: failOnce() },
+    );
     await run(restarting.source, restarting.sink, { options });
     expect(readText(restarting.sinkStore, "b.txt")).toBe("hello world");
     expect(restarting.sinkStore.events).toEqual([
@@ -167,12 +187,16 @@ describe("transferEntry", () => {
     const result = await run(source, sink, { options: { converter } });
     expect(calls).toBe(3);
     expect(sink.written.length).toBe(3);
-    expect(result.path).toBe("js -> native via js->native[host] (copy), stream");
+    expect(result.path).toBe(
+      "js -> native via js->native[host] (copy), stream",
+    );
   });
 
   test("reports the negotiated path when given", async () => {
     const { source, sink } = setup();
-    const result = await run(source, sink, { options: { path: "file/js -> s3/js" } });
+    const result = await run(source, sink, {
+      options: { path: "file/js -> s3/js" },
+    });
     expect(result.path).toBe("file/js -> s3/js, stream");
     expect(basePath(source, sink, {})).toBe("js -> js");
   });
@@ -182,15 +206,18 @@ describe("transferEntry", () => {
     await expect(run(source, sink)).rejects.toThrow(
       'Source payload type "urn:packets:1" is not accepted by the sink (sink accepts: bytes)',
     );
-    await run(source, sink, { options: { writePayloadTypes: ["bytes", "urn:packets:1"] } });
+    await run(source, sink, {
+      options: { writePayloadTypes: ["bytes", "urn:packets:1"] },
+    });
     expect(readText(sinkStore, "b.txt")).toBe("hello world");
   });
 
   test("move rejects an unbounded source before writing", async () => {
     const { source, sink, sourceStore, sinkStore } = setup({ bounded: false });
-    const error = await run(source, sink, { type: "move", deleteSource: true }).catch(
-      (e: unknown) => e,
-    );
+    const error = await run(source, sink, {
+      type: "move",
+      deleteSource: true,
+    }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(PermanentIOError);
     expect((error as Error).message).toBe("cannot move a live source");
     expect(sourceStore.files.has("a.txt")).toBe(true);
@@ -200,9 +227,9 @@ describe("transferEntry", () => {
   test("move requires delete on the source", async () => {
     const { source, sink } = setup();
     const { delete: _delete, ...noDelete } = source;
-    await expect(run(noDelete, sink, { type: "move", deleteSource: true })).rejects.toThrow(
-      "does not support delete",
-    );
+    await expect(
+      run(noDelete, sink, { type: "move", deleteSource: true }),
+    ).rejects.toThrow("does not support delete");
   });
 
   test("move deletes the source, but not when stopped", async () => {
@@ -230,17 +257,19 @@ describe("transferEntry", () => {
     const { source, sink, sinkStore } = setup();
     const stop = new AbortController();
     stop.abort();
-    expect(await run(source, sink, { options: { stop: stop.signal } })).toEqual({
-      stopped: true,
-      bytes: 0,
-      items: 0,
-      path: "js -> js",
-    });
+    expect(await run(source, sink, { options: { stop: stop.signal } })).toEqual(
+      {
+        stopped: true,
+        bytes: 0,
+        items: 0,
+        path: "js -> js",
+      },
+    );
     const signal = new AbortController();
     signal.abort();
-    await expect(run(source, sink, { options: { signal: signal.signal } })).rejects.toThrow(
-      "aborted",
-    );
+    await expect(
+      run(source, sink, { options: { signal: signal.signal } }),
+    ).rejects.toThrow("aborted");
     expect(sinkStore.files.size).toBe(0);
   });
 
@@ -249,7 +278,8 @@ describe("transferEntry", () => {
     const flaky = setup({
       onOpenRead: () => {
         attempts += 1;
-        if (attempts <= 2) throw new TransientIOError(`flaky attempt ${attempts}`);
+        if (attempts <= 2)
+          throw new TransientIOError(`flaky attempt ${attempts}`);
       },
     });
     await run(flaky.source, flaky.sink, { options: { retry: noBackoff } });
@@ -257,7 +287,9 @@ describe("transferEntry", () => {
 
     attempts = -10;
     await expect(
-      run(flaky.source, flaky.sink, { options: { retry: { maxRetries: 2, backoffMs: () => 0 } } }),
+      run(flaky.source, flaky.sink, {
+        options: { retry: { maxRetries: 2, backoffMs: () => 0 } },
+      }),
     ).rejects.toBeInstanceOf(TransientIOError);
   });
 
@@ -269,14 +301,17 @@ describe("transferEntry", () => {
         throw new Error("plain failure");
       },
     });
-    await expect(run(source, sink, { options: { retry: noBackoff } })).rejects.toThrow(
-      "plain failure",
-    );
+    await expect(
+      run(source, sink, { options: { retry: noBackoff } }),
+    ).rejects.toThrow("plain failure");
     expect(attempts).toBe(1);
   });
 });
 
-function makeNativeLeaseProviders(failFirstCommit: boolean, reopenWithoutLeases = false) {
+function makeNativeLeaseProviders(
+  failFirstCommit: boolean,
+  reopenWithoutLeases = false,
+) {
   const written: number[] = [];
   let commits = 0;
   let sinkOpens = 0;
@@ -284,7 +319,12 @@ function makeNativeLeaseProviders(failFirstCommit: boolean, reopenWithoutLeases 
     kind: PayloadKind.Native,
     async [Symbol.asyncDispose]() {},
     async getProperties() {
-      return { size: 4, lastModified: undefined, isContainer: false, properties: {} };
+      return {
+        size: 4,
+        lastModified: undefined,
+        isContainer: false,
+        properties: {},
+      };
     },
     async getReadableStream() {
       let remaining = 2;
@@ -307,7 +347,10 @@ function makeNativeLeaseProviders(failFirstCommit: boolean, reopenWithoutLeases 
     ...source,
     async getWritableStream() {
       sinkOpens += 1;
-      const handle = { kind: PayloadKind.Native, stream: new WritableStream<Item>() };
+      const handle = {
+        kind: PayloadKind.Native,
+        stream: new WritableStream<Item>(),
+      };
       if (reopenWithoutLeases && sinkOpens > 1) return handle;
       return {
         ...handle,
@@ -319,7 +362,8 @@ function makeNativeLeaseProviders(failFirstCommit: boolean, reopenWithoutLeases 
             domain: "host",
             async commit(length) {
               commits += 1;
-              if (failFirstCommit && commits === 1) throw new TransientIOError("commit failed");
+              if (failFirstCommit && commits === 1)
+                throw new TransientIOError("commit failed");
               written.push(length);
             },
             release() {},

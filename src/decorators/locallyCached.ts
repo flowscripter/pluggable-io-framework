@@ -29,7 +29,10 @@ export function locallyCached<K extends PayloadKind>(
     });
   }
 
-  function describe(handle: StreamHandle<K>, stream: ReadableStream<ItemOfKind<K>>) {
+  function describe(
+    handle: StreamHandle<K>,
+    stream: ReadableStream<ItemOfKind<K>>,
+  ) {
     return {
       kind: handle.kind,
       stream,

@@ -7,7 +7,9 @@ import {
 import { rangeReadableMultipartReader } from "../../src/transfer/rangeReadableMultipartReader.ts";
 import { makeMemoryProvider, makeStore } from "../fixtures/memoryProvider.ts";
 
-async function text(stream: ReadableStream<Item<PayloadKind.Js>>): Promise<string> {
+async function text(
+  stream: ReadableStream<Item<PayloadKind.Js>>,
+): Promise<string> {
   const chunks: Uint8Array[] = [];
   const reader = stream.getReader();
   for (;;) {
@@ -55,7 +57,8 @@ describe("rangeReadableMultipartReader", () => {
     const handle = await provider.getReadableStream("a");
     if (!isRangeReadable(handle)) throw new Error("expected RangeReadable");
     const offsets: number[] = [];
-    for await (const part of rangeReadableMultipartReader(handle, 0, 4)) offsets.push(part.offset);
+    for await (const part of rangeReadableMultipartReader(handle, 0, 4))
+      offsets.push(part.offset);
     expect(offsets).toEqual([0]);
   });
 });

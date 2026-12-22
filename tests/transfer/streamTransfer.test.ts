@@ -23,7 +23,8 @@ const retry: RetryOptions = { maxRetries: 3, backoffMs: () => 0 };
 function failOnce(offsets: number[]): (path: string, offset: number) => void {
   const pending = new Set(offsets);
   return (_path, offset) => {
-    if (pending.delete(offset)) throw new TransientIOError(`failed at ${offset}`);
+    if (pending.delete(offset))
+      throw new TransientIOError(`failed at ${offset}`);
   };
 }
 
@@ -45,7 +46,10 @@ async function run(
   });
 }
 
-function setup(sourceOptions: MemoryProviderOptions = {}, sinkOptions: MemoryProviderOptions = {}) {
+function setup(
+  sourceOptions: MemoryProviderOptions = {},
+  sinkOptions: MemoryProviderOptions = {},
+) {
   const sourceStore = makeStore({ a: "abcdefghij" });
   const sinkStore = makeStore();
   return {
@@ -63,7 +67,9 @@ describe("streamTransfer signal and stop", () => {
         if (offset === 4) controller.abort();
       },
     });
-    const error = await run(source, sink, { signal: controller.signal }).catch((e: unknown) => e);
+    const error = await run(source, sink, { signal: controller.signal }).catch(
+      (e: unknown) => e,
+    );
     expect((error as DOMException).name).toBe("AbortError");
     expect(sinkStore.events).toContain("abort:b");
     expect(sinkStore.files.has("b")).toBe(false);
@@ -137,7 +143,9 @@ describe("streamTransfer retry and resume", () => {
         throw new Error("broken");
       },
     });
-    await expect(run(plain.source, plain.sink, { retry })).rejects.toThrow("broken");
+    await expect(run(plain.source, plain.sink, { retry })).rejects.toThrow(
+      "broken",
+    );
 
     const always = setup({
       onRead: () => {
@@ -145,7 +153,9 @@ describe("streamTransfer retry and resume", () => {
       },
     });
     await expect(
-      run(always.source, always.sink, { retry: { maxRetries: 1, backoffMs: () => 0 } }),
+      run(always.source, always.sink, {
+        retry: { maxRetries: 1, backoffMs: () => 0 },
+      }),
     ).rejects.toThrow("always");
   });
 
@@ -181,22 +191,42 @@ describe("streamTransfer unbounded sources", () => {
       { atBytes: 4, attempt: 1 },
       { atBytes: 10, attempt: 1 },
     ]);
-    const flagged = sink.written.map((item) => item.attributes?.discontinuity === true);
-    expect(flagged).toEqual([false, false, true, false, false, true, false, false, false, false]);
+    const flagged = sink.written.map(
+      (item) => item.attributes?.discontinuity === true,
+    );
+    expect(flagged).toEqual([
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
     expect(result.stopped).toBe(false);
   });
 
   test("onGap fail turns a source failure into a transfer failure", async () => {
     const { source } = setup({ bounded: false, onRead: failOnce([4]) });
     await expect(
-      run(source, makeRecordingSink(PayloadKind.Js), { retry: { ...retry, onGap: "fail" } }),
+      run(source, makeRecordingSink(PayloadKind.Js), {
+        retry: { ...retry, onGap: "fail" },
+      }),
     ).rejects.toThrow("failed at 4");
   });
 
   test("progress has no total for an unbounded source", async () => {
     const totals: (number | undefined)[] = [];
     const { source, sink } = setup({ bounded: false });
-    await run(source, sink, {}, { onProgress: (event) => totals.push(event.totalBytes) });
+    await run(
+      source,
+      sink,
+      {},
+      { onProgress: (event) => totals.push(event.totalBytes) },
+    );
     expect(totals.every((total) => total === undefined)).toBe(true);
   });
 
@@ -250,6 +280,8 @@ describe("streamTransfer payload conversion", () => {
         convert: (item: Item) => ({ ...item, attributes: { converted: true } }),
       },
     });
-    expect(sink.written.every((item) => item.attributes?.converted === true)).toBe(true);
+    expect(
+      sink.written.every((item) => item.attributes?.converted === true),
+    ).toBe(true);
   });
 });

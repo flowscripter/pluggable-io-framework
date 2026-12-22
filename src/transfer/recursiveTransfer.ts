@@ -60,7 +60,11 @@ export async function recursiveTransfer(
   type: "copy" | "move",
 ): Promise<TransferResult> {
   const path = basePath(source, sink, options);
-  const resolvedDestRoot = await resolveRecursiveDestRoot(sourceKey, sink, destKey);
+  const resolvedDestRoot = await resolveRecursiveDestRoot(
+    sourceKey,
+    sink,
+    destKey,
+  );
 
   if (
     options.directTransfer !== false &&
@@ -70,16 +74,23 @@ export async function recursiveTransfer(
     const direct = type === "move" ? source.directMove : source.directCopy;
     if (direct) {
       throwIfAborted(options.signal);
-      const telemetry = { operationId: crypto.randomUUID(), hooks: options.telemetry ?? {} };
+      const telemetry = {
+        operationId: crypto.randomUUID(),
+        hooks: options.telemetry ?? {},
+      };
       await direct.call(source, sourceKey, resolvedDestRoot, telemetry);
       return { stopped: false, bytes: 0, items: 0, path: `${path}, direct` };
     }
   }
   if (typeof source.list !== "function") {
-    throw new PermanentIOError("The source provider does not support listing containers");
+    throw new PermanentIOError(
+      "The source provider does not support listing containers",
+    );
   }
   if (type === "move" && typeof source.delete !== "function") {
-    throw new PermanentIOError("The source provider does not support delete, so it cannot move");
+    throw new PermanentIOError(
+      "The source provider does not support delete, so it cannot move",
+    );
   }
 
   const recursiveOperationId = crypto.randomUUID();
@@ -137,10 +148,18 @@ export async function recursiveTransfer(
     if (result) results.push(result);
   }
 
-  const outcome = aggregateResults(results, path, options.stop?.aborted ?? false);
+  const outcome = aggregateResults(
+    results,
+    path,
+    options.stop?.aborted ?? false,
+  );
   if (type === "move" && !outcome.stopped) {
     await withRetry(
-      () => (source.delete as (key: string) => Promise<void>).call(source, sourceKey),
+      () =>
+        (source.delete as (key: string) => Promise<void>).call(
+          source,
+          sourceKey,
+        ),
       options.retry ?? DEFAULT_RETRY,
     );
   }

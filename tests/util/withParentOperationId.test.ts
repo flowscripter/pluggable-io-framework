@@ -10,7 +10,10 @@ describe("withParentOperationId", () => {
 
   test("fills in parentOperationId unless the event already has one", () => {
     const events: { parentOperationId?: string }[] = [];
-    const wrapped = withParentOperationId({ onProgress: (event) => events.push(event) }, "p");
+    const wrapped = withParentOperationId(
+      { onProgress: (event) => events.push(event) },
+      "p",
+    );
     wrapped.onProgress?.({ operationId: "a", type: "copy", bytesProcessed: 0 });
     wrapped.onProgress?.({
       operationId: "b",

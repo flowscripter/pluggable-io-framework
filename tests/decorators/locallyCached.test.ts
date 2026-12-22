@@ -19,7 +19,9 @@ function streamOf(text: string): ReadableStream<Item<PayloadKind.Js>> {
 }
 
 async function drain(handle: StreamHandle<PayloadKind.Js>): Promise<string> {
-  const reader = (handle.stream as ReadableStream<Item<PayloadKind.Js>>).getReader();
+  const reader = (
+    handle.stream as ReadableStream<Item<PayloadKind.Js>>
+  ).getReader();
   const parts: Uint8Array[] = [];
   for (;;) {
     const { done, value } = await reader.read();
@@ -53,7 +55,9 @@ describe("locallyCached", () => {
     });
 
     const handle = await open();
-    const reader = (handle.stream as ReadableStream<Item<PayloadKind.Js>>).getReader();
+    const reader = (
+      handle.stream as ReadableStream<Item<PayloadKind.Js>>
+    ).getReader();
     await reader.read(); // read one chunk, don't drain to done
 
     await drain(await open());
@@ -87,7 +91,11 @@ describe("locallyCached", () => {
         },
       }),
     }));
-    await ((await open()).stream as ReadableStream<Item<PayloadKind.Js>>).cancel();
+    await (
+      (
+        await open()
+      ).stream as ReadableStream<Item<PayloadKind.Js>>
+    ).cancel();
     expect(cancelled).toBe(true);
   });
 });

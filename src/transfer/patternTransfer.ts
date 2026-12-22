@@ -31,7 +31,9 @@ export async function patternTransfer(
   type: "copy" | "move",
 ): Promise<TransferResult> {
   if (typeof source.list !== "function") {
-    throw new PermanentIOError("The source provider does not support listing containers");
+    throw new PermanentIOError(
+      "The source provider does not support listing containers",
+    );
   }
   const operationId = crypto.randomUUID();
   const limiter = options.concurrencyLimiter ?? defaultConcurrencyLimiter;
@@ -76,11 +78,18 @@ export async function patternTransfer(
 
   const results: TransferResult[] = [];
   for await (const result of mapAsyncIterableConcurrently(
-    source.list(containerKey, { recursive: false, regex: globToRegex(pattern) }),
+    source.list(containerKey, {
+      recursive: false,
+      regex: globToRegex(pattern),
+    }),
     processEntry,
     limiter,
   )) {
     if (result) results.push(result);
   }
-  return aggregateResults(results, basePath(source, sink, options), options.stop?.aborted ?? false);
+  return aggregateResults(
+    results,
+    basePath(source, sink, options),
+    options.stop?.aborted ?? false,
+  );
 }
