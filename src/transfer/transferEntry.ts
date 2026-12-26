@@ -42,7 +42,11 @@ export interface TransferEntryInput {
 }
 
 /** The path description before the transfer strategy is known. */
-export function basePath(source: IOProvider, sink: IOProvider, options: TransferOptions): string {
+export function basePath(
+  source: IOProvider,
+  sink: IOProvider,
+  options: TransferOptions,
+): string {
   if (options.path !== undefined) {
     return options.path;
   }
@@ -50,7 +54,10 @@ export function basePath(source: IOProvider, sink: IOProvider, options: Transfer
   return `${source.kind} -> ${sink.kind}${via}`;
 }
 
-function checkPayloadType(readable: StreamHandle, options: TransferOptions): void {
+function checkPayloadType(
+  readable: StreamHandle,
+  options: TransferOptions,
+): void {
   const payloadType = readable.payloadType ?? BYTES_PAYLOAD_TYPE;
   const accepted = options.writePayloadTypes ?? [BYTES_PAYLOAD_TYPE];
   if (!accepted.includes(payloadType)) {
@@ -69,7 +76,9 @@ async function cancelStream(handle: StreamHandle): Promise<void> {
  * multipart, the lease path or plain streaming, after checking the payload
  * type and (for a move) that the source is bounded.
  */
-export async function transferEntry(input: TransferEntryInput): Promise<TransferResult> {
+export async function transferEntry(
+  input: TransferEntryInput,
+): Promise<TransferResult> {
   const { source, sourceKey, sink, destKey, properties, options, type } = input;
   throwIfAborted(options.signal);
   const path = basePath(source, sink, options);
@@ -77,22 +86,35 @@ export async function transferEntry(input: TransferEntryInput): Promise<Transfer
     return { stopped: true, bytes: 0, items: 0, path };
   }
   const operationId = crypto.randomUUID();
-  const hooks = withParentOperationId(options.telemetry, input.parentOperationId);
+  const hooks = withParentOperationId(
+    options.telemetry,
+    input.parentOperationId,
+  );
   const context: EntryContext = { operationId, hooks, options, type };
 
   if (options.directTransfer !== false && source.canDirectTransfer?.(sink)) {
     const direct = type === "move" ? source.directMove : source.directCopy;
     if (direct) {
       await direct.call(source, sourceKey, destKey, { operationId, hooks });
-      return { stopped: false, bytes: properties.size ?? 0, items: 0, path: `${path}, direct` };
+      return {
+        stopped: false,
+        bytes: properties.size ?? 0,
+        items: 0,
+        path: `${path}, direct`,
+      };
     }
   }
   if (input.deleteSource && typeof source.delete !== "function") {
-    throw new PermanentIOError("The source provider does not support delete, so it cannot move");
+    throw new PermanentIOError(
+      "The source provider does not support delete, so it cannot move",
+    );
   }
 
   const retry = options.retry ?? DEFAULT_RETRY;
-  let readable = await withRetry(() => source.getReadableStream(sourceKey), retry);
+  let readable = await withRetry(
+    () => source.getReadableStream(sourceKey),
+    retry,
+  );
   try {
     checkPayloadType(readable, options);
     if (type === "move" && readable.bounded === false) {
@@ -116,7 +138,9 @@ export async function transferEntry(input: TransferEntryInput): Promise<Transfer
       ? sink.getMultipartWriter.bind(sink)
       : undefined;
   const partSize =
-    multipartWriter && size !== undefined ? negotiatePartSize(source, sink, size) : undefined;
+    multipartWriter && size !== undefined
+      ? negotiatePartSize(source, sink, size)
+      : undefined;
 
   if (
     multipartWriter &&
@@ -129,7 +153,10 @@ export async function transferEntry(input: TransferEntryInput): Promise<Transfer
     let writer: MultipartWriter | undefined;
     outcome = await withRetry(() => {
       // A retry continues the failed writer's upload when it has a resume token.
-      const token = writer && isResumableWritable(writer) ? writer.resumeToken() : undefined;
+      const token =
+        writer && isResumableWritable(writer)
+          ? writer.resumeToken()
+          : undefined;
       writer = token
         ? multipartWriter(destKey, partSize, { resume: token })
         : multipartWriter(destKey, partSize);
@@ -146,7 +173,10 @@ export async function transferEntry(input: TransferEntryInput): Promise<Transfer
     }, retry);
     strategy = "multipart";
   } else {
-    let writable = await withRetry(() => sink.getWritableStream(destKey), retry);
+    let writable = await withRetry(
+      () => sink.getWritableStream(destKey),
+      retry,
+    );
     if (
       !options.converter &&
       isFillReadable(readable) &&
@@ -162,7 +192,9 @@ export async function transferEntry(input: TransferEntryInput): Promise<Transfer
         }
         attempt += 1;
         if (!isFillReadable(readable) || !isBufferProvider(writable)) {
-          throw new PermanentIOError("Reopened handles no longer support the lease path");
+          throw new PermanentIOError(
+            "Reopened handles no longer support the lease path",
+          );
         }
         return leaseTransfer(readable, writable, depth, context);
       }, retry);
@@ -184,7 +216,11 @@ export async function transferEntry(input: TransferEntryInput): Promise<Transfer
 
   if (input.deleteSource && !outcome.stopped) {
     await withRetry(
-      () => (source.delete as (key: string) => Promise<void>).call(source, sourceKey),
+      () =>
+        (source.delete as (key: string) => Promise<void>).call(
+          source,
+          sourceKey,
+        ),
       retry,
     );
   }

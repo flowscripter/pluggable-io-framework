@@ -28,7 +28,10 @@ describe("keys", () => {
   test("joinKey prefers the provider's own rule", () => {
     const provider = makeMemoryProvider(makeStore());
     expect(joinKey(provider, "a", "b")).toBe("a/b");
-    const custom = { ...provider, joinKey: (a: string, b: string) => `${a}\\${b}` };
+    const custom = {
+      ...provider,
+      joinKey: (a: string, b: string) => `${a}\\${b}`,
+    };
     expect(joinKey(custom, "a", "b")).toBe("a\\b");
   });
 

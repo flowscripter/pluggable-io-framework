@@ -26,7 +26,8 @@ async function run(
   const sinkStore = makeStore();
   const sink = makeMemoryProvider(sinkStore, { multipart: true });
   const readable = await source.getReadableStream("a");
-  if (!isRangeReadable(readable) || !sink.getMultipartWriter) throw new Error("bad fixture");
+  if (!isRangeReadable(readable) || !sink.getMultipartWriter)
+    throw new Error("bad fixture");
   const result = await multipartTransfer({
     readable,
     sink,
@@ -44,7 +45,11 @@ describe("multipartTransfer", () => {
   test("assembles every part in order", async () => {
     const { result, sinkStore } = await run({ itemSize: 3 });
     expect(readText(sinkStore, "b")).toBe(content);
-    expect(result).toEqual({ bytes: content.length, items: 14, stopped: false });
+    expect(result).toEqual({
+      bytes: content.length,
+      items: 14,
+      stopped: false,
+    });
   });
 
   test("parts report their own operationId tagged with the transfer's operationId", async () => {
@@ -52,7 +57,9 @@ describe("multipartTransfer", () => {
     await run({}, {}, { onProgress: (event) => events.push(event) });
     const children = events.filter((event) => event.operationId !== "op");
     expect(children.length).toBe(4);
-    expect(children.every((event) => event.parentOperationId === "op")).toBe(true);
+    expect(children.every((event) => event.parentOperationId === "op")).toBe(
+      true,
+    );
     expect(events.some((event) => event.operationId === "op")).toBe(true);
   });
 

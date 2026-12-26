@@ -11,7 +11,9 @@ import {
   makeFakePluginManager,
 } from "../fixtures/fakeFactories.ts";
 
-async function registryOf(gateways: IOGatewayFactory[]): Promise<GatewayRegistry> {
+async function registryOf(
+  gateways: IOGatewayFactory[],
+): Promise<GatewayRegistry> {
   const registry = new GatewayRegistry(makeFakePluginManager([], [], gateways));
   await registry.discover();
   return registry;
@@ -62,7 +64,10 @@ describe("GatewayRegistry", () => {
       makeFakePluginManager(
         [],
         [],
-        [makeFakeGatewayFactory({ id: "http" }), makeFakeGatewayFactory({ id: "http" })],
+        [
+          makeFakeGatewayFactory({ id: "http" }),
+          makeFakeGatewayFactory({ id: "http" }),
+        ],
       ),
     );
     await expect(registry.discover()).rejects.toThrow(
@@ -78,7 +83,9 @@ describe("GatewayRegistry", () => {
     expect(gateway.locatorKind).toBe("url");
     expect(http.starts).toEqual([{ port: 8080 }]);
     expect(fuse.starts).toEqual([]);
-    await expect(registry.startGateway("http", { port: "x" })).rejects.toThrow();
+    await expect(
+      registry.startGateway("http", { port: "x" }),
+    ).rejects.toThrow();
     expect(http.starts).toHaveLength(1);
     await gateway.close();
   });
@@ -102,12 +109,16 @@ describe("GatewayRegistry", () => {
     };
     const providers = new ProviderRegistry(manager);
     await providers.discover();
-    expect(registered).not.toContain(PLUGGABLE_IO_FRAMEWORK_GATEWAY_FACTORY_EXTENSION_POINT);
+    expect(registered).not.toContain(
+      PLUGGABLE_IO_FRAMEWORK_GATEWAY_FACTORY_EXTENSION_POINT,
+    );
     expect(providers.getProtocols()).toEqual(["file"]);
     registered.length = 0;
     const gateways = new GatewayRegistry(manager);
     await gateways.discover();
-    expect(registered).toEqual([PLUGGABLE_IO_FRAMEWORK_GATEWAY_FACTORY_EXTENSION_POINT]);
+    expect(registered).toEqual([
+      PLUGGABLE_IO_FRAMEWORK_GATEWAY_FACTORY_EXTENSION_POINT,
+    ]);
     expect(gateways.getIds()).toEqual(["http"]);
   });
 });

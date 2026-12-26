@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { PermanentIOError, TransientIOError } from "@flowscripter/pluggable-io-framework-api";
+import {
+  PermanentIOError,
+  TransientIOError,
+} from "@flowscripter/pluggable-io-framework-api";
 import { withRetry } from "../../src/retry/withRetry.ts";
 
 describe("withRetry", () => {

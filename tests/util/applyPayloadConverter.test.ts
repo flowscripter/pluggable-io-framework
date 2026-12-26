@@ -19,7 +19,9 @@ function streamOf(...items: Item[]): ReadableStream<Item> {
 describe("applyPayloadConverter", () => {
   test("passes a same-kind stream through without a converter", () => {
     const stream = streamOf(jsItem("a"));
-    expect(applyPayloadConverter(stream, PayloadKind.Js, PayloadKind.Js, undefined)).toBe(stream);
+    expect(
+      applyPayloadConverter(stream, PayloadKind.Js, PayloadKind.Js, undefined),
+    ).toBe(stream);
   });
 
   test("fails a kind mismatch without a converter", async () => {
@@ -54,6 +56,11 @@ describe("applyPayloadConverter", () => {
       // drain
     }
     expect(calls).toBe(2);
-    await applyPayloadConverter(streamOf(), PayloadKind.Js, PayloadKind.Js, converter).cancel();
+    await applyPayloadConverter(
+      streamOf(),
+      PayloadKind.Js,
+      PayloadKind.Js,
+      converter,
+    ).cancel();
   });
 });

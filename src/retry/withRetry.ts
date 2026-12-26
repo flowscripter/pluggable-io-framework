@@ -7,13 +7,19 @@ import { backoff, type RetryOptions } from "./RetryOptions.ts";
  * `Error` a provider hasn't wrapped - is treated as non-retryable and
  * rethrown immediately.
  */
-export async function withRetry<T>(fn: () => Promise<T>, options: RetryOptions): Promise<T> {
+export async function withRetry<T>(
+  fn: () => Promise<T>,
+  options: RetryOptions,
+): Promise<T> {
   let attempt = 0;
   for (;;) {
     try {
       return await fn();
     } catch (error) {
-      if (!(error instanceof TransientIOError) || attempt >= options.maxRetries) {
+      if (
+        !(error instanceof TransientIOError) ||
+        attempt >= options.maxRetries
+      ) {
         throw error;
       }
       attempt += 1;

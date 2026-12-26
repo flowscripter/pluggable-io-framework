@@ -9,7 +9,10 @@ import { rangeCached } from "../../src/decorators/rangeCached.ts";
 
 const content = new Uint8Array(1000).map((_, i) => i % 251);
 
-function streamOf(data: Uint8Array, chunk = 7): ReadableStream<Item<PayloadKind.Js>> {
+function streamOf(
+  data: Uint8Array,
+  chunk = 7,
+): ReadableStream<Item<PayloadKind.Js>> {
   let offset = 0;
   return new ReadableStream<Item<PayloadKind.Js>>({
     pull(controller) {
@@ -18,7 +21,10 @@ function streamOf(data: Uint8Array, chunk = 7): ReadableStream<Item<PayloadKind.
         return;
       }
       controller.enqueue({
-        payload: { kind: PayloadKind.Js, data: data.slice(offset, offset + chunk) },
+        payload: {
+          kind: PayloadKind.Js,
+          data: data.slice(offset, offset + chunk),
+        },
       });
       offset += chunk;
     },
@@ -52,7 +58,9 @@ function countingHandle(data = content) {
   };
 }
 
-async function bytes(stream: ReadableStream<Item<PayloadKind.Js>>): Promise<Uint8Array> {
+async function bytes(
+  stream: ReadableStream<Item<PayloadKind.Js>>,
+): Promise<Uint8Array> {
   const parts: Uint8Array[] = [];
   for await (const item of stream) parts.push(item.payload.data);
   return new Uint8Array(Buffer.concat(parts));
@@ -76,7 +84,10 @@ describe("rangeCached", () => {
       [20, 10],
     ];
     for (const [start, end] of ranges) {
-      const expected = content.slice(start, Math.max(start, Math.min(end, content.byteLength)));
+      const expected = content.slice(
+        start,
+        Math.max(start, Math.min(end, content.byteLength)),
+      );
       expect(await bytes(await cached.readRange(start, end))).toEqual(expected);
     }
   });
@@ -109,7 +120,9 @@ describe("rangeCached", () => {
     const { handle, calls } = countingHandle();
     const cached = rangeCached(handle, { blockSize: 128 });
     await Promise.all(
-      [0, 10, 20, 30].map(async (start) => bytes(await cached.readRange(start, start + 5))),
+      [0, 10, 20, 30].map(async (start) =>
+        bytes(await cached.readRange(start, start + 5)),
+      ),
     );
     expect(calls).toEqual([[0, 128]]);
   });
@@ -129,7 +142,8 @@ describe("rangeCached", () => {
   test("evicts the least recently used block beyond maxBlocks", async () => {
     const { handle, calls } = countingHandle();
     const cached = rangeCached(handle, { blockSize: 100, maxBlocks: 2 });
-    const read = async (start: number) => bytes(await cached.readRange(start, start + 1));
+    const read = async (start: number) =>
+      bytes(await cached.readRange(start, start + 1));
     await read(0);
     await read(100);
     await read(0);
@@ -154,7 +168,9 @@ describe("rangeCached", () => {
       caught = e;
     }
     expect(caught).toBe(error);
-    expect(await bytes(await cached.readRange(0, 10))).toEqual(content.slice(0, 10));
+    expect(await bytes(await cached.readRange(0, 10))).toEqual(
+      content.slice(0, 10),
+    );
     expect(calls).toEqual([
       [0, 100],
       [0, 100],
@@ -163,16 +179,17 @@ describe("rangeCached", () => {
 
   test("propagates errors raised while the underlying stream is read", async () => {
     const error = new Error("stream failed");
-    const handle: StreamHandle<PayloadKind.Js> & RangeReadable<PayloadKind.Js> = {
-      kind: PayloadKind.Js,
-      stream: streamOf(content),
-      readRange: async () =>
-        new ReadableStream<Item<PayloadKind.Js>>({
-          pull(controller) {
-            controller.error(error);
-          },
-        }),
-    };
+    const handle: StreamHandle<PayloadKind.Js> & RangeReadable<PayloadKind.Js> =
+      {
+        kind: PayloadKind.Js,
+        stream: streamOf(content),
+        readRange: async () =>
+          new ReadableStream<Item<PayloadKind.Js>>({
+            pull(controller) {
+              controller.error(error);
+            },
+          }),
+      };
     let caught: unknown;
     try {
       await bytes(await rangeCached(handle).readRange(0, 10));

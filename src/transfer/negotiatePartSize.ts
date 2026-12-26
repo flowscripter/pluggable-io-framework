@@ -1,4 +1,7 @@
-import type { IOProvider, PartSizeConstraints } from "@flowscripter/pluggable-io-framework-api";
+import type {
+  IOProvider,
+  PartSizeConstraints,
+} from "@flowscripter/pluggable-io-framework-api";
 
 const DEFAULT_PART_SIZE = 8 * 1024 * 1024;
 
@@ -21,11 +24,22 @@ export function negotiatePartSize(
   sink: IOProvider,
   totalSize: number,
 ): number | undefined {
-  const sourceConstraints = source.getPartSizeConstraints?.(totalSize) ?? UNCONSTRAINED_PART_SIZE;
-  const sinkConstraints = sink.getPartSizeConstraints?.(totalSize) ?? UNCONSTRAINED_PART_SIZE;
-  const minPartSize = Math.max(sourceConstraints.minPartSize, sinkConstraints.minPartSize);
-  const maxPartSize = Math.min(sourceConstraints.maxPartSize, sinkConstraints.maxPartSize);
-  const maxParts = Math.min(sourceConstraints.maxParts, sinkConstraints.maxParts);
+  const sourceConstraints =
+    source.getPartSizeConstraints?.(totalSize) ?? UNCONSTRAINED_PART_SIZE;
+  const sinkConstraints =
+    sink.getPartSizeConstraints?.(totalSize) ?? UNCONSTRAINED_PART_SIZE;
+  const minPartSize = Math.max(
+    sourceConstraints.minPartSize,
+    sinkConstraints.minPartSize,
+  );
+  const maxPartSize = Math.min(
+    sourceConstraints.maxPartSize,
+    sinkConstraints.maxPartSize,
+  );
+  const maxParts = Math.min(
+    sourceConstraints.maxParts,
+    sinkConstraints.maxParts,
+  );
   if (minPartSize > maxPartSize) {
     return undefined;
   }

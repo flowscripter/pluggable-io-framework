@@ -18,7 +18,11 @@ export interface MemoryStore {
 }
 
 export function makeStore(files: Record<string, string> = {}): MemoryStore {
-  const store: MemoryStore = { files: new Map(), folders: new Set(), events: [] };
+  const store: MemoryStore = {
+    files: new Map(),
+    folders: new Set(),
+    events: [],
+  };
   for (const [path, text] of Object.entries(files)) {
     store.files.set(path, new TextEncoder().encode(text));
   }
@@ -44,11 +48,15 @@ export function existsAsFolder(store: MemoryStore, path: string): boolean {
 }
 
 export function readText(store: MemoryStore, path: string): string {
-  return new TextDecoder().decode(store.files.get(normalize(path)) ?? new Uint8Array());
+  return new TextDecoder().decode(
+    store.files.get(normalize(path)) ?? new Uint8Array(),
+  );
 }
 
 export function jsItem(text: string): Item<PayloadKind.Js> {
-  return { payload: { kind: PayloadKind.Js, data: new TextEncoder().encode(text) } };
+  return {
+    payload: { kind: PayloadKind.Js, data: new TextEncoder().encode(text) },
+  };
 }
 
 export interface MemoryProviderOptions {
@@ -77,7 +85,9 @@ export interface MemoryProviderOptions {
   readonly onOpenWrite?: (path: string, resume?: ResumeToken) => void;
 }
 
-export type MemoryProvider = IOProvider<PayloadKind.Js> & { readonly id: string };
+export type MemoryProvider = IOProvider<PayloadKind.Js> & {
+  readonly id: string;
+};
 
 /** An in-memory provider over `/`-separated keys, with configurable capabilities. */
 export function makeMemoryProvider(
@@ -117,7 +127,10 @@ export function makeMemoryProvider(
       store.events.push(`dispose:${id}`);
     },
 
-    async *list(path: string, listOptions?: { recursive?: boolean; regex?: RegExp }) {
+    async *list(
+      path: string,
+      listOptions?: { recursive?: boolean; regex?: RegExp },
+    ) {
       const base = normalize(path);
       const seen = new Set<string>();
       for (const key of [...store.files.keys(), ...store.folders]) {
@@ -129,7 +142,10 @@ export function makeMemoryProvider(
         if (listOptions?.regex && !listOptions.regex.test(entryPath)) continue;
         seen.add(entryPath);
         const fullPath = base === "" ? entryPath : `${base}/${entryPath}`;
-        yield { path: entryPath, properties: await provider.getProperties(fullPath) };
+        yield {
+          path: entryPath,
+          properties: await provider.getProperties(fullPath),
+        };
       }
     },
 
@@ -145,7 +161,12 @@ export function makeMemoryProvider(
         };
       }
       if (existsAsFolder(store, p)) {
-        return { size: undefined, lastModified: undefined, isContainer: true, properties: {} };
+        return {
+          size: undefined,
+          lastModified: undefined,
+          isContainer: true,
+          properties: {},
+        };
       }
       throw new Error(`not found: ${path}`);
     },
@@ -169,7 +190,10 @@ export function makeMemoryProvider(
       const p = normalize(path);
       options.onOpenRead?.(p);
       const handle: StreamHandle<PayloadKind.Js> & {
-        readRange?: (start: number, end: number) => Promise<ReadableStream<Item<PayloadKind.Js>>>;
+        readRange?: (
+          start: number,
+          end: number,
+        ) => Promise<ReadableStream<Item<PayloadKind.Js>>>;
       } = {
         kind: PayloadKind.Js,
         stream: readStream(p, 0, Number.MAX_SAFE_INTEGER),
@@ -242,17 +266,21 @@ export function makeMemoryProvider(
           const dp = normalize(destPath);
           store.events.push(`directCopy:${sp}->${dp}`);
           for (const [key, data] of Array.from(store.files.entries())) {
-            if (isUnderOrEqual(key, sp)) store.files.set(`${dp}${key.slice(sp.length)}`, data);
+            if (isUnderOrEqual(key, sp))
+              store.files.set(`${dp}${key.slice(sp.length)}`, data);
           }
           for (const key of Array.from(store.folders)) {
-            if (isUnderOrEqual(key, sp)) store.folders.add(`${dp}${key.slice(sp.length)}`);
+            if (isUnderOrEqual(key, sp))
+              store.folders.add(`${dp}${key.slice(sp.length)}`);
           }
           if (!store.files.has(sp)) store.folders.add(dp);
         }
       : undefined,
     directMove: options.direct
       ? async (sourcePath: string, destPath: string) => {
-          store.events.push(`directMove:${normalize(sourcePath)}->${normalize(destPath)}`);
+          store.events.push(
+            `directMove:${normalize(sourcePath)}->${normalize(destPath)}`,
+          );
           await provider.directCopy?.(sourcePath, destPath);
           await provider.delete?.(sourcePath);
         }
@@ -269,14 +297,18 @@ export function makeMemoryProvider(
     ) => {
       options.recordedPartSizes?.push(partSize);
       const p = normalize(path);
-      const uploadId = (opts?.resume?.state as string | undefined) ?? crypto.randomUUID();
+      const uploadId =
+        (opts?.resume?.state as string | undefined) ?? crypto.randomUUID();
       const committed = uploads.get(uploadId) ?? new Map<number, Uint8Array>();
       uploads.set(uploadId, committed);
       store.events.push(`multipart:${p}:${opts?.resume ? "resume" : "start"}`);
-      const writer: MultipartWriter<PayloadKind.Js> & Partial<ResumableWritable> = {
+      const writer: MultipartWriter<PayloadKind.Js> &
+        Partial<ResumableWritable> = {
         async write(parts: AsyncIterable<Part<PayloadKind.Js>>) {
           for await (const part of parts) {
-            const reader = (part.stream as ReadableStream<Item<PayloadKind.Js>>).getReader();
+            const reader = (
+              part.stream as ReadableStream<Item<PayloadKind.Js>>
+            ).getReader();
             const chunks: Uint8Array[] = [];
             for (;;) {
               const { done, value } = await reader.read();
@@ -289,7 +321,10 @@ export function makeMemoryProvider(
             await part.complete();
           }
           const indexes = [...committed.keys()].sort((a, b) => a - b);
-          store.files.set(p, Buffer.concat(indexes.map((index) => committed.get(index)!)));
+          store.files.set(
+            p,
+            Buffer.concat(indexes.map((index) => committed.get(index)!)),
+          );
         },
       };
       if (options.resumable) {
@@ -309,14 +344,21 @@ export function makeMemoryProvider(
 }
 
 /** A sink that only records the items written to it, for kind/converter tests. */
-export function makeRecordingSink(kind: PayloadKind): IOProvider & { readonly written: Item[] } {
+export function makeRecordingSink(
+  kind: PayloadKind,
+): IOProvider & { readonly written: Item[] } {
   const written: Item[] = [];
   return {
     written,
     kind,
     async [Symbol.asyncDispose]() {},
     async getProperties() {
-      return { size: undefined, lastModified: undefined, isContainer: false, properties: {} };
+      return {
+        size: undefined,
+        lastModified: undefined,
+        isContainer: false,
+        properties: {},
+      };
     },
     async getReadableStream() {
       return { kind, stream: new ReadableStream<Item>() };

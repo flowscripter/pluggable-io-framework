@@ -19,7 +19,7 @@ Existing tickets #53 to #57 on this repo are the "Future" items split out of #18
   - No new `InvalidArgumentReason`: the missing group or field uses `MISSING_VALUE`, and a value for a group that isn't selected, or a discriminator with no available values, uses `ILLEGAL_VALUE` (WP2).
   - `README.md`: a short "Discriminated complex options" paragraph with an example.
 - Acceptance criteria covered: 1 (the type and its contract). The behaviour of AC 1 to AC 8 is WP2.
-- Tests to add: none (the repo has no tests; checks are `tsc --noEmit`, `oxlint`, `oxfmt --check` and `bun run build`). WP2's tests exercise the type.
+- Tests to add: none (the repo has no tests; checks are `tsc --noEmit`, `bun lint`, `bun fmt --check` and `bun run build`). WP2's tests exercise the type.
 
 ### WP2: dynamic-cli-framework - parse, validate, prompt and help for discriminated options
 

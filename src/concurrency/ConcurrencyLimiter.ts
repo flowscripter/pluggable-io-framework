@@ -58,7 +58,9 @@ export class ConcurrencyLimiter {
 
   static #validate(maxConcurrency: number): void {
     if (!Number.isInteger(maxConcurrency) || maxConcurrency < 1) {
-      throw new Error(`maxConcurrency must be a positive integer, got ${maxConcurrency}`);
+      throw new Error(
+        `maxConcurrency must be a positive integer, got ${maxConcurrency}`,
+      );
     }
   }
 }
@@ -69,4 +71,6 @@ export class ConcurrencyLimiter {
  * same process share one cap unless a caller explicitly opts out with its
  * own instance.
  */
-export const defaultConcurrencyLimiter = new ConcurrencyLimiter(DEFAULT_MAX_CONCURRENCY);
+export const defaultConcurrencyLimiter = new ConcurrencyLimiter(
+  DEFAULT_MAX_CONCURRENCY,
+);

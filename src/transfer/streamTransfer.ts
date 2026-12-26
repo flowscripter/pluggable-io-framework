@@ -53,7 +53,9 @@ function ignore(): void {}
  * `retry.maxRetries` counts consecutive failures and resets once an item is
  * written.
  */
-export async function streamTransfer(input: StreamTransferInput): Promise<EntryOutcome> {
+export async function streamTransfer(
+  input: StreamTransferInput,
+): Promise<EntryOutcome> {
   const { source, sourceKey, sink, destKey, totalBytes, context } = input;
   const { options, hooks, operationId, type } = context;
   const retry = options.retry ?? DEFAULT_RETRY;
@@ -70,7 +72,8 @@ export async function streamTransfer(input: StreamTransferInput): Promise<EntryO
   let items = 0;
   let failures = 0;
   let markGap = false;
-  let recover: { side: "source" | "sink"; run: () => Promise<void> } | undefined;
+  let recover:
+    { side: "source" | "sink"; run: () => Promise<void> } | undefined;
 
   async function pump(): Promise<"done" | "stopped"> {
     for (;;) {
@@ -89,7 +92,10 @@ export async function streamTransfer(input: StreamTransferInput): Promise<EntryO
 
       let item = read.value;
       if (markGap) {
-        item = { ...item, attributes: { ...item.attributes, discontinuity: true } };
+        item = {
+          ...item,
+          attributes: { ...item.attributes, discontinuity: true },
+        };
         markGap = false;
       }
       let written: void | "aborted" | "stopped";
@@ -139,9 +145,15 @@ export async function streamTransfer(input: StreamTransferInput): Promise<EntryO
         const side = error instanceof SideError ? error.side : "sink";
         const cause = error instanceof SideError ? error.cause : error;
         failures += 1;
-        const retryable = cause instanceof TransientIOError && failures <= retry.maxRetries;
+        const retryable =
+          cause instanceof TransientIOError && failures <= retry.maxRetries;
 
-        if (retryable && !bounded && side === "source" && retry.onGap !== "fail") {
+        if (
+          retryable &&
+          !bounded &&
+          side === "source" &&
+          retry.onGap !== "fail"
+        ) {
           await reader.cancel().catch(ignore);
           const attempt = failures;
           recover = {
@@ -149,7 +161,9 @@ export async function streamTransfer(input: StreamTransferInput): Promise<EntryO
             run: async () => {
               await backoff(retry, attempt);
               readable = await source.getReadableStream(sourceKey);
-              reader = convert(readable.stream as ReadableStream<Item>).getReader();
+              reader = convert(
+                readable.stream as ReadableStream<Item>,
+              ).getReader();
               markGap = true;
               hooks.onGap?.(operationId, { atBytes: bytes, attempt });
             },
@@ -158,8 +172,11 @@ export async function streamTransfer(input: StreamTransferInput): Promise<EntryO
         }
 
         const token =
-          retryable && isResumableWritable(writable) ? writable.resumeToken() : undefined;
-        const canResume = token !== undefined && (!bounded || isRangeReadable(readable));
+          retryable && isResumableWritable(writable)
+            ? writable.resumeToken()
+            : undefined;
+        const canResume =
+          token !== undefined && (!bounded || isRangeReadable(readable));
         if (retryable && canResume) {
           // The failed sink is released, not aborted, so a provider that
           // discards partial output on abort keeps it for the resume.
@@ -172,14 +189,19 @@ export async function streamTransfer(input: StreamTransferInput): Promise<EntryO
             side: "sink",
             run: async () => {
               await backoff(retry, attempt);
-              const resumed = await sink.getWritableStream(destKey, { resume: token });
+              const resumed = await sink.getWritableStream(destKey, {
+                resume: token,
+              });
               writable = resumed;
               writer = (resumed.stream as WritableStream<Item>).getWriter();
               if (bounded && isRangeReadable(readable)) {
                 const startOffset = resumed.startOffset ?? token.offset;
                 const end = totalBytes ?? Number.MAX_SAFE_INTEGER;
                 reader = convert(
-                  (await readable.readRange(startOffset, end)) as ReadableStream<Item>,
+                  (await readable.readRange(
+                    startOffset,
+                    end,
+                  )) as ReadableStream<Item>,
                 ).getReader();
                 bytes = startOffset;
               }
@@ -199,7 +221,9 @@ export async function streamTransfer(input: StreamTransferInput): Promise<EntryO
           run: async () => {
             await backoff(retry, attempt);
             readable = await source.getReadableStream(sourceKey);
-            reader = convert(readable.stream as ReadableStream<Item>).getReader();
+            reader = convert(
+              readable.stream as ReadableStream<Item>,
+            ).getReader();
             writable = await sink.getWritableStream(destKey);
             writer = (writable.stream as WritableStream<Item>).getWriter();
             bytes = 0;

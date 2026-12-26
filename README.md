@@ -63,10 +63,16 @@ const { source, dest, options } = await registry.createProvidersForTransfer(
   "s3://bucket/out",
 );
 
-const result = await copy(source.provider, source.target, dest.provider, dest.target, {
-  ...options,
-  telemetry: { onProgress: (event) => console.log(event) },
-});
+const result = await copy(
+  source.provider,
+  source.target,
+  dest.provider,
+  dest.target,
+  {
+    ...options,
+    telemetry: { onProgress: (event) => console.log(event) },
+  },
+);
 console.log(result.path);
 ```
 

@@ -23,7 +23,9 @@ describe("mapAsyncIterableConcurrently", () => {
     )) {
       results.push(value);
     }
-    expect(results.sort((a, b) => a - b)).toEqual([0, 2, 4, 6, 8, 10, 12, 14, 16, 18]);
+    expect(results.sort((a, b) => a - b)).toEqual([
+      0, 2, 4, 6, 8, 10, 12, 14, 16, 18,
+    ]);
   });
 
   test("never has more than maxConcurrency items in flight", async () => {

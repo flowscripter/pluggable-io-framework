@@ -18,7 +18,11 @@ export async function* rangeReadableMultipartReader<K extends PayloadKind>(
   startOffset = 0,
 ): AsyncGenerator<Part<K>> {
   const partCount = Math.max(1, Math.ceil(totalSize / partSize));
-  for (let index = Math.floor(startOffset / partSize); index < partCount; index += 1) {
+  for (
+    let index = Math.floor(startOffset / partSize);
+    index < partCount;
+    index += 1
+  ) {
     const start = index * partSize;
     const end = Math.min(start + partSize, totalSize);
     yield {

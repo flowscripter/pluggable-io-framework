@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { createAbortError, throwIfAborted, watchSignals } from "../../src/util/abort.ts";
+import {
+  createAbortError,
+  throwIfAborted,
+  watchSignals,
+} from "../../src/util/abort.ts";
 
 describe("abort", () => {
   test("createAbortError is a DOMException named AbortError", () => {
@@ -34,7 +38,10 @@ describe("abort", () => {
     const watch = watchSignals(signal.signal, undefined);
     watch.dispose();
     signal.abort();
-    const outcome = await Promise.race([watch.fired, Promise.resolve("pending")]);
+    const outcome = await Promise.race([
+      watch.fired,
+      Promise.resolve("pending"),
+    ]);
     expect(outcome).toBe("pending");
   });
 });

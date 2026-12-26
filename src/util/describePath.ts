@@ -1,4 +1,7 @@
-import type { PayloadConverter, PayloadKind } from "@flowscripter/pluggable-io-framework-api";
+import type {
+  PayloadConverter,
+  PayloadKind,
+} from "@flowscripter/pluggable-io-framework-api";
 
 /** `kind` or `kind[domain]`. */
 export function describeKind(kind: PayloadKind, domain?: string): string {

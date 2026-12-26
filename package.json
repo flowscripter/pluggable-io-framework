@@ -1,6 +1,6 @@
 {
   "name": "@flowscripter/pluggable-io-framework",
-  "version": "2.3.1",
+  "version": "2.3.0",
   "description": "A pluggable source/sink IO framework using dynamic-plugin-framework",
   "keywords": [
     "bun",
@@ -40,13 +40,11 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@flowscripter/dynamic-plugin-framework": "^2.7.0",
+    "@flowscripter/dynamic-plugin-framework": "^2.4.0",
     "@flowscripter/pluggable-io-framework-api": "^3.3.0"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",
-    "oxfmt": "0.84.0",
-    "oxlint": "1.99.0",
     "zod": "^4.6.7"
   },
   "peerDependencies": {

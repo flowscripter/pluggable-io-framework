@@ -11,13 +11,22 @@ describe("aggregateResults", () => {
       "base",
       false,
     );
-    expect(result).toEqual({ stopped: false, bytes: 5, items: 3, path: "base" });
+    expect(result).toEqual({
+      stopped: false,
+      bytes: 5,
+      items: 3,
+      path: "base",
+    });
   });
 
   test("is stopped if requested or if any entry stopped", () => {
     expect(aggregateResults([], "p", true).stopped).toBe(true);
     expect(
-      aggregateResults([{ stopped: true, bytes: 0, items: 0, path: "p" }], "p", false).stopped,
+      aggregateResults(
+        [{ stopped: true, bytes: 0, items: 0, path: "p" }],
+        "p",
+        false,
+      ).stopped,
     ).toBe(true);
   });
 });

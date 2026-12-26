@@ -1,8 +1,10 @@
 /** Minimal single-consumer async FIFO queue. */
 export class AsyncChannel<T> implements AsyncIterable<T> {
   #items: T[] = [];
-  #waiters: { resolve: (result: IteratorResult<T>) => void; reject: (error: unknown) => void }[] =
-    [];
+  #waiters: {
+    resolve: (result: IteratorResult<T>) => void;
+    reject: (error: unknown) => void;
+  }[] = [];
   #closed = false;
   #hasError = false;
   #error: unknown;
@@ -43,7 +45,9 @@ export class AsyncChannel<T> implements AsyncIterable<T> {
       }
       return { value: undefined as never, done: true };
     }
-    return new Promise((resolve, reject) => this.#waiters.push({ resolve, reject }));
+    return new Promise((resolve, reject) =>
+      this.#waiters.push({ resolve, reject }),
+    );
   }
 
   [Symbol.asyncIterator](): AsyncIterator<T> {
