@@ -5,7 +5,7 @@
     "": {
       "name": "@flowscripter/pluggable-io-framework",
       "dependencies": {
-        "@flowscripter/dynamic-plugin-framework": "^2.4.0",
+        "@flowscripter/dynamic-plugin-framework": "^2.7.0",
         "@flowscripter/pluggable-io-framework-api": "^3.3.0",
       },
       "devDependencies": {
